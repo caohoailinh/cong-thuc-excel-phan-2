@@ -1,0 +1,2776 @@
+<!DOCTYPE html>
+<html lang="vi" class="scroll-smooth">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Tổng Hợp Các Hàm Excel Phổ Biến &amp; Trình Mô Phỏng Trực Tiếp</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600;700&display=swap" rel="stylesheet" />
+
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: {
+            sans: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
+            mono: ['JetBrains Mono', 'ui-monospace', 'SFMono-Regular', 'monospace'],
+          },
+          colors: {
+            excel: {
+              50: '#eefaf3',
+              100: '#d4f3e2',
+              200: '#ade5c8',
+              600: '#1D6F42',
+              700: '#165834',
+              800: '#114428',
+              900: '#0d3620',
+            }
+          }
+        }
+      }
+    };
+  </script>
+
+  <style>
+    body {
+      font-family: 'Inter', system-ui, -apple-system, sans-serif;
+      background-color: #F8FAFC;
+      color: #0F172A;
+    }
+    code, pre, input.font-mono, select.font-mono {
+      font-family: 'JetBrains Mono', ui-monospace, monospace;
+    }
+    .no-scrollbar::-webkit-scrollbar {
+      display: none;
+    }
+    .no-scrollbar {
+      -ms-overflow-style: none;
+      scrollbar-width: none;
+    }
+    .code-scroll::-webkit-scrollbar {
+      height: 6px;
+    }
+    .code-scroll::-webkit-scrollbar-thumb {
+      background: rgba(52, 211, 153, 0.35);
+      border-radius: 9999px;
+    }
+  </style>
+</head>
+<body class="min-h-screen bg-[#F8FAFC] text-slate-900 antialiased selection:bg-excel-100 selection:text-excel-900">
+
+  <!-- Toast thông báo (không dùng alert) -->
+  <div id="toast" role="status" aria-live="polite"
+       class="fixed bottom-5 right-5 z-50 hidden items-center gap-2.5 rounded-xl bg-slate-900 px-4 py-3 text-xs sm:text-sm font-medium text-white shadow-2xl border border-slate-700/80 transition-all duration-200">
+    <span class="flex h-6 w-6 shrink-0 items-center justify-center rounded-full bg-excel-600 text-white">
+      <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="3">
+        <path stroke-linecap="round" stroke-linejoin="round" d="M5 13l4 4L19 7" />
+      </svg>
+    </span>
+    <span id="toast-msg">Đã sao chép công thức!</span>
+  </div>
+
+  <!-- Nút cuộn lên đầu trang -->
+  <button id="scroll-top-btn" type="button" onclick="window.scrollTo({ top: 0, behavior: 'smooth' })"
+          aria-label="Cuộn lên đầu trang"
+          class="fixed bottom-5 left-5 z-40 hidden h-11 w-11 items-center justify-center rounded-full bg-excel-600 text-white shadow-lg ring-2 ring-white transition hover:bg-excel-700 active:scale-95">
+    <svg class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+      <path stroke-linecap="round" stroke-linejoin="round" d="M5 15l7-7 7 7" />
+    </svg>
+  </button>
+
+  <!-- Header chính phong cách bảng tính Excel -->
+  <header class="border-b border-excel-900/15 bg-gradient-to-br from-excel-800 via-excel-600 to-emerald-700 text-white">
+    <div class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 lg:py-10">
+      <div class="flex flex-col gap-6 lg:flex-row lg:items-center lg:justify-between">
+        <div class="max-w-3xl">
+          <div class="mb-3 inline-flex items-center gap-2 rounded-full bg-white/15 px-3.5 py-1 text-xs font-semibold tracking-wide text-emerald-50 backdrop-blur-sm">
+            <span class="inline-block h-2 w-2 rounded-full bg-emerald-300"></span>
+            <span>EXCEL &amp; GOOGLE SHEETS • TRA CỨU TOÀN DIỆN</span>
+          </div>
+          <h1 class="text-2xl font-extrabold tracking-tight sm:text-3xl lg:text-4xl">
+            Tổng Hợp Các Hàm Excel Phổ Biến &amp; <span class="text-emerald-200">Trình Mô Phỏng Trực Tiếp</span>
+          </h1>
+          <p class="mt-3 text-sm leading-relaxed text-emerald-50/90 sm:text-base">
+            Tra cứu nhanh hơn 120 hàm Excel từ cơ bản đến nâng cao (Excel 365, Tài chính, Cơ sở dữ liệu, Mảng động) chia theo 10 nhóm chuyên đề, kèm bảng dữ liệu minh họa trực quan, giải thích tham số rõ ràng và khu vực thực hành sửa dữ liệu tính toán tức thì.
+          </p>
+        </div>
+
+        <!-- Bộ chuyển đổi dấu phân cách tham số toàn trang -->
+        <div class="shrink-0 rounded-2xl border border-white/20 bg-white/10 p-4 backdrop-blur-md">
+          <div class="flex items-center justify-between gap-2">
+            <span class="text-xs font-bold uppercase tracking-wider text-emerald-100">
+              Dấu phân cách đối số
+            </span>
+            <span id="sep-badge" class="rounded bg-slate-900/40 px-2 py-0.5 font-mono text-[11px] font-semibold text-emerald-200">
+              Đang dùng: ,
+            </span>
+          </div>
+          <div class="mt-2.5 grid grid-cols-2 gap-1.5 rounded-xl bg-slate-950/35 p-1" role="group" aria-label="Chọn dấu phân cách tham số">
+            <button id="btn-sep-comma" type="button" onclick="setSeparator(',')"
+                    class="rounded-lg bg-white px-3 py-2 text-xs font-bold text-excel-800 shadow transition sm:text-sm">
+              Dấu phẩy ( , )
+            </button>
+            <button id="btn-sep-semi" type="button" onclick="setSeparator(';')"
+                    class="rounded-lg px-3 py-2 text-xs font-bold text-white/85 transition hover:text-white sm:text-sm">
+              Chấm phẩy ( ; )
+            </button>
+          </div>
+          <p class="mt-2 max-w-[260px] text-[11px] leading-snug text-emerald-100/85">
+            Excel tiếng Việt thường dùng <code class="font-bold">;</code> — Google Sheets &amp; bản quốc tế hay dùng <code class="font-bold">,</code>.
+          </p>
+        </div>
+      </div>
+
+      <!-- Thống kê nhanh -->
+      <div class="mt-6 grid grid-cols-2 gap-3 sm:grid-cols-4">
+        <div class="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm border border-white/10">
+          <div id="stat-total-funcs" class="text-xl sm:text-2xl font-extrabold text-white">55+</div>
+          <div class="text-xs text-emerald-100/85">Hàm phổ biến &amp; thực chiến</div>
+        </div>
+        <div class="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm border border-white/10">
+          <div class="text-xl sm:text-2xl font-extrabold text-white">10</div>
+          <div class="text-xs text-emerald-100/85">Nhóm chức năng toàn diện</div>
+        </div>
+        <div class="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm border border-white/10">
+          <div class="text-xl sm:text-2xl font-extrabold text-white">Live</div>
+          <div class="text-xs text-emerald-100/85">Sửa bảng &amp; chạy hàm ngay</div>
+        </div>
+        <div class="rounded-xl bg-white/10 px-4 py-3 backdrop-blur-sm border border-white/10">
+          <div class="text-xl sm:text-2xl font-extrabold text-white">, / ;</div>
+          <div class="text-xs text-emerald-100/85">Tự đổi định dạng toàn trang</div>
+        </div>
+      </div>
+    </div>
+  </header>
+
+  <!-- Thanh tìm kiếm & lọc nhóm hàm (sticky) -->
+  <div class="sticky top-0 z-30 border-b border-slate-200 bg-white/95 shadow-sm backdrop-blur">
+    <div class="mx-auto max-w-7xl px-4 py-3 sm:px-6 lg:px-8 space-y-3">
+      <div class="flex flex-col gap-3 md:flex-row md:items-center md:justify-between">
+        <!-- Ô tìm kiếm nhanh -->
+        <div class="relative flex-1 max-w-xl">
+          <svg class="pointer-events-none absolute left-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-slate-400" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+            <path stroke-linecap="round" stroke-linejoin="round" d="M21 21l-4.35-4.35m0 0A7.5 7.5 0 104.5 4.5a7.5 7.5 0 0012.15 12.15z" />
+          </svg>
+          <input id="search-input" type="search" oninput="handleSearchChange(this.value)"
+                 placeholder="Tìm theo tên hàm (VLOOKUP, SUMIFS, TEXTJOIN...) hoặc công dụng (dò tìm, làm tròn, ngày tháng...)"
+                 class="w-full rounded-xl border border-slate-300 bg-slate-50 py-2.5 pl-10 pr-9 text-xs sm:text-sm text-slate-900 placeholder-slate-400 transition focus:border-excel-600 focus:bg-white focus:outline-none focus:ring-2 focus:ring-excel-600/20" />
+          <button id="clear-search-btn" type="button" onclick="clearSearch()" title="Xóa từ khóa"
+                  class="hidden absolute right-2.5 top-1/2 -translate-y-1/2 rounded-md p-1 text-slate-400 hover:bg-slate-200/70 hover:text-slate-700">
+            <svg class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.2">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M6 18L18 6M6 6l12 12" />
+            </svg>
+          </button>
+        </div>
+
+        <!-- Thanh đếm số lượng hàm đang hiển thị + nút nhảy tới Sandbox -->
+        <div class="flex items-center justify-between gap-3 sm:justify-end">
+          <div id="result-counter" class="rounded-xl bg-excel-50 px-3 py-2 text-xs font-bold text-excel-800 border border-excel-200">
+            Đang hiển thị 0 hàm
+          </div>
+          <a href="#sandbox-section"
+             class="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-excel-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition hover:bg-excel-700">
+            <span>Mở Sandbox</span>
+            <svg class="h-3.5 w-3.5" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2.5">
+              <path stroke-linecap="round" stroke-linejoin="round" d="M19 9l-7 7-7-7" />
+            </svg>
+          </a>
+        </div>
+      </div>
+
+      <!-- Bộ lọc theo 10 nhóm hàm -->
+      <div id="category-tabs" class="flex items-center gap-2 overflow-x-auto pb-1 no-scrollbar" role="tablist" aria-label="Nhóm hàm Excel">
+        <!-- Render bằng JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Nội dung chính -->
+  <main class="mx-auto max-w-7xl px-4 py-8 sm:px-6 lg:px-8 space-y-12">
+
+    <!-- Danh sách thẻ hàm theo nhóm -->
+    <div id="functions-container" class="space-y-12">
+      <!-- Render bằng JS -->
+    </div>
+
+    <!-- Trạng thái rỗng khi không tìm thấy hàm -->
+    <div id="empty-state" class="hidden rounded-2xl border border-dashed border-slate-300 bg-white px-6 py-14 text-center">
+      <div class="mx-auto flex h-12 w-12 items-center justify-center rounded-full bg-slate-100 text-slate-500">
+        <svg class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M9.172 16.172a4 4 0 015.656 0M9 10h.01M15 10h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z" />
+        </svg>
+      </div>
+      <h3 class="mt-4 text-base font-bold text-slate-900">Không tìm thấy hàm Excel nào khớp với từ khóa</h3>
+      <p class="mt-1 text-sm text-slate-500">Hãy thử từ khóa khác như <code class="font-semibold text-excel-700">VLOOKUP</code>, <code class="font-semibold text-excel-700">SUMIFS</code>, <code class="font-semibold text-excel-700">ROUND</code> hoặc chọn lại "Tất cả nhóm hàm".</p>
+      <button type="button" onclick="resetFilters()"
+              class="mt-5 inline-flex items-center gap-2 rounded-xl bg-excel-600 px-4 py-2.5 text-xs font-bold text-white shadow hover:bg-excel-700 transition">
+        Đặt lại bộ lọc &amp; tìm kiếm
+      </button>
+    </div>
+
+    <!-- ===================================================================== -->
+    <!-- KHU VỰC THỬ NGHIỆM TRỰC TIẾP (INTERACTIVE EXCEL SANDBOX)            -->
+    <!-- ===================================================================== -->
+    <section id="sandbox-section" class="scroll-mt-32 rounded-2xl border-2 border-excel-600/30 bg-white p-6 shadow-md sm:p-8">
+      <div class="flex flex-col gap-4 border-b border-slate-100 pb-5 lg:flex-row lg:items-center lg:justify-between">
+        <div>
+          <span class="inline-flex items-center gap-1.5 rounded-lg bg-excel-100 px-2.5 py-1 text-xs font-bold text-excel-800">
+            <span>INTERACTIVE EXCEL SANDBOX</span>
+          </span>
+          <h2 class="mt-2 text-xl font-extrabold text-slate-900 sm:text-2xl">
+            Thử Nghiệm Công Thức Trực Tiếp &amp; Chỉnh Sửa Dữ Liệu Bảng
+          </h2>
+          <p class="mt-1 text-xs sm:text-sm text-slate-600">
+            Bạn có thể sửa trực tiếp <strong>Giá bán</strong>, <strong>Số lượng tồn</strong> hoặc <strong>Danh mục/Trạng thái</strong> trong bảng dưới đây, chọn hàm mô phỏng và xem kết quả tính toán tức thì.
+          </p>
+        </div>
+        <button type="button" onclick="resetSandboxTable()"
+                class="self-start lg:self-auto shrink-0 rounded-xl border border-slate-300 bg-slate-50 px-3.5 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-100">
+          Khôi phục bảng gốc
+        </button>
+      </div>
+
+      <!-- Bảng dữ liệu mẫu có thể chỉnh sửa trực tiếp -->
+      <div class="mt-6">
+        <div class="mb-2 flex flex-wrap items-center justify-between gap-2">
+          <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+            Bảng Dữ Liệu Kho &amp; Kinh Doanh (Vùng A1:G6 — Sửa được ô Giá bán &amp; Tồn kho)
+          </h3>
+          <span class="text-[11px] text-excel-700 font-medium">
+            Mẹo: Nhập số mới vào cột Giá bán hoặc Tồn kho để thấy SUM, SUMIFS, IF, MIN/MAX đổi ngay.
+          </span>
+        </div>
+
+        <div class="overflow-x-auto rounded-xl border border-slate-200 shadow-xs">
+          <table class="min-w-full divide-y divide-slate-200 text-left text-xs sm:text-sm">
+            <thead class="bg-excel-600 text-white">
+              <tr>
+                <th class="px-3 py-2.5 font-mono font-bold">A: Mã SP</th>
+                <th class="px-3 py-2.5 font-bold">B: Tên SP</th>
+                <th class="px-3 py-2.5 font-bold">C: Danh mục</th>
+                <th class="px-3 py-2.5 font-bold text-right">D: Giá bán (đ)</th>
+                <th class="px-3 py-2.5 font-bold text-right">E: SL Tồn</th>
+                <th class="px-3 py-2.5 font-mono font-bold">F: Ngày nhập</th>
+                <th class="px-3 py-2.5 font-bold">G: Trạng thái</th>
+              </tr>
+            </thead>
+            <tbody id="sandbox-table-body" class="divide-y divide-slate-100 bg-white">
+              <!-- Render bằng JS -->
+            </tbody>
+          </table>
+        </div>
+      </div>
+
+      <!-- Khu vực chọn hàm mô phỏng & tham số + Kết quả tức thì -->
+      <div class="mt-7 grid gap-6 lg:grid-cols-12">
+        <!-- Cột trái: Chọn hàm & tham số -->
+        <div class="space-y-4 rounded-xl border border-slate-200 bg-slate-50 p-4 sm:p-5 lg:col-span-5">
+          <div>
+            <label for="sb-func-select" class="block text-xs font-bold uppercase tracking-wider text-slate-600">
+              1. Chọn hàm / tình huống mô phỏng
+            </label>
+            <select id="sb-func-select" onchange="handleSandboxFuncChange(this.value)"
+                    class="mt-2 w-full rounded-xl border border-slate-300 bg-white px-3.5 py-2.5 text-xs sm:text-sm font-bold text-slate-900 focus:border-excel-600 focus:outline-none focus:ring-2 focus:ring-excel-600/20">
+              <option value="VLOOKUP">VLOOKUP — Dò giá bán / tồn kho theo Mã SP</option>
+              <option value="INDEX_MATCH">INDEX + MATCH — Dò 2 chiều theo Mã SP &amp; Cột</option>
+              <option value="IF">IF — Đánh giá mức tồn kho / trạng thái nhập hàng</option>
+              <option value="SUMIFS">SUMIFS — Tổng giá trị tồn (Giá × SL) theo Danh mục &amp; Trạng thái</option>
+              <option value="COUNTIFS">COUNTIFS — Đếm số dòng theo Danh mục &amp; Trạng thái</option>
+              <option value="AVERAGEIF">AVERAGEIF — Giá bán trung bình theo Danh mục</option>
+              <option value="TEXTJOIN">TEXTJOIN — Nối tên sản phẩm theo Danh mục</option>
+              <option value="ROUND">ROUND — Làm tròn giá trị sau chiết khấu / VAT</option>
+              <option value="FILTER">FILTER — Lọc động danh sách sản phẩm theo điều kiện</option>
+              <option value="UNIQUE">UNIQUE — Trích xuất danh sách Danh mục / Trạng thái duy nhất</option>
+              <option value="SORT">SORT — Sắp xếp động bảng sản phẩm theo Giá bán hoặc SL Tồn</option>
+              <option value="SUMPRODUCT">SUMPRODUCT — Tổng giá trị tồn kho (Giá bán × SL Tồn)</option>
+              <option value="FINANCE">PMT — Tính tiền trả góp hàng tháng cho khoản vay</option>
+            </select>
+          </div>
+
+          <div id="sb-dynamic-params" class="space-y-3 pt-1">
+            <!-- Tham số tùy biến theo hàm được chọn -->
+          </div>
+        </div>
+
+        <!-- Cột phải: Công thức, Kết quả đầu ra & Giải thích từng bước -->
+        <div class="space-y-4 lg:col-span-7">
+          <div class="rounded-xl border border-excel-200 bg-excel-50/50 p-4 sm:p-5">
+            <div class="flex items-center justify-between gap-2">
+              <span class="text-xs font-bold uppercase tracking-wider text-excel-800">
+                2. Công thức Excel chuẩn
+              </span>
+              <button type="button" id="sb-copy-formula-btn"
+                      class="rounded-lg bg-white px-3 py-1 text-xs font-bold text-excel-700 border border-excel-200 shadow-2xs transition hover:bg-excel-100">
+                Sao chép công thức
+              </button>
+            </div>
+            <div id="sb-formula-box"
+                 class="code-scroll mt-2.5 overflow-x-auto rounded-xl bg-slate-900 px-4 py-3 font-mono text-xs sm:text-sm text-emerald-300">
+            </div>
+
+            <div class="mt-4 border-t border-excel-200/80 pt-4">
+              <span class="text-xs font-bold uppercase tracking-wider text-slate-500">
+                3. Kết quả tính toán trực tiếp
+              </span>
+              <div id="sb-output-value" class="mt-1.5 text-xl sm:text-2xl font-extrabold text-excel-800">
+              </div>
+              <p id="sb-output-note" class="mt-1 text-xs sm:text-sm text-slate-600">
+              </p>
+            </div>
+          </div>
+
+          <div class="rounded-xl border border-slate-200 bg-white p-4 sm:p-5">
+            <h3 class="text-xs font-bold uppercase tracking-wider text-slate-500">
+              4. Giải thích từng bước thực thi
+            </h3>
+            <ol id="sb-step-list" class="mt-3 space-y-2 text-xs sm:text-sm text-slate-700 list-decimal pl-5">
+            </ol>
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="mt-14 border-t border-slate-200 bg-white py-6 text-center text-xs text-slate-500">
+    <div class="mx-auto max-w-7xl px-4">
+      Website Tra Cứu Hàm Excel &amp; Trình Mô Phỏng Trực Tiếp — Hỗ trợ chuyển đổi dấu phân cách <code class="font-bold">,</code> / <code class="font-bold">;</code> toàn trang.
+    </div>
+  </footer>
+
+  <!-- ======================================================================= -->
+  <!-- DỮ LIỆU HÀM EXCEL & LOGIC ĐIỀU KHIỂN TOÀN TRANG                         -->
+  <!-- ======================================================================= -->
+  <script>
+    /**
+     * Danh sách 6 nhóm chức năng chính.
+     */
+    const CATEGORIES = [
+      { id: 'all', name: 'Tất cả nhóm hàm', badgeClass: 'bg-excel-600 text-white' },
+      { id: 'lookup', name: '1. Dò tìm & Tham chiếu', badgeClass: 'bg-emerald-100 text-excel-800 border-emerald-200' },
+      { id: 'dynamic', name: '2. Mảng động & Excel 365', badgeClass: 'bg-lime-100 text-lime-900 border-lime-200' },
+      { id: 'logic', name: '3. Logic & Kiểm tra lỗi', badgeClass: 'bg-teal-100 text-teal-900 border-teal-200' },
+      { id: 'stats', name: '4. Thống kê & Điều kiện', badgeClass: 'bg-green-100 text-green-900 border-green-200' },
+      { id: 'text', name: '5. Văn bản / Chuỗi', badgeClass: 'bg-cyan-100 text-cyan-900 border-cyan-200' },
+      { id: 'date', name: '6. Ngày & Giờ', badgeClass: 'bg-amber-100 text-amber-900 border-amber-200' },
+      { id: 'math', name: '7. Làm tròn & Toán học', badgeClass: 'bg-indigo-100 text-indigo-900 border-indigo-200' },
+      { id: 'finance', name: '8. Tài chính & Kế toán', badgeClass: 'bg-rose-100 text-rose-900 border-rose-200' },
+      { id: 'database', name: '9. Cơ sở dữ liệu (D-Functions)', badgeClass: 'bg-purple-100 text-purple-900 border-purple-200' },
+      { id: 'info', name: '10. Thông tin & Nhận diện (IS-Functions)', badgeClass: 'bg-slate-200 text-slate-800 border-slate-300' }
+    ];
+
+    /**
+     * Kho dữ liệu tổng hợp toàn bộ hàm Excel phổ biến theo 6 nhóm.
+     * Mỗi hàm có: id, cat, name, summary, syntax (dùng ',' làm chuẩn để tự đổi thành ';'),
+     * miniTable ({ headers, rows }), exampleFormula, output, paramNotes, sandboxFunc.
+     */
+    const EXCEL_FUNCTIONS = [
+      // ==================== NHÓM 1: DÒ TÌM & THAM CHIẾU ====================
+      {
+        id: 'vlookup',
+        cat: 'lookup',
+        name: 'VLOOKUP',
+        summary: 'Dò tìm giá trị theo chiều dọc ở cột đầu tiên của bảng và trả về giá trị ở cột bên phải cùng hàng.',
+        syntax: '=VLOOKUP(lookup_value, table_array, col_index_num, [range_lookup])',
+        miniTable: {
+          headers: ['A: Mã SP', 'B: Tên SP', 'C: Giá'],
+          rows: [
+            ['SP01', 'Chuột không dây', '250,000'],
+            ['SP02', 'Bàn phím cơ', '1,150,000']
+          ]
+        },
+        exampleFormula: '=VLOOKUP("SP02", $A$2:$C$3, 3, FALSE)',
+        output: '1,150,000',
+        paramNotes: 'lookup_value: giá trị cần tìm ("SP02"); table_array: vùng bảng; col_index_num: số thứ tự cột lấy kết quả (3); FALSE: dò chính xác.',
+        sandboxFunc: 'VLOOKUP'
+      },
+      {
+        id: 'hlookup',
+        cat: 'lookup',
+        name: 'HLOOKUP',
+        summary: 'Dò tìm giá trị theo chiều ngang ở hàng đầu tiên của bảng và trả về giá trị ở hàng phía dưới cùng cột.',
+        syntax: '=HLOOKUP(lookup_value, table_array, row_index_num, [range_lookup])',
+        miniTable: {
+          headers: ['Tháng', 'T1', 'T2'],
+          rows: [
+            ['Doanh thu', '120M', '155M'],
+            ['Chi phí', '80M', '95M']
+          ]
+        },
+        exampleFormula: '=HLOOKUP("T2", $A$1:$C$3, 2, FALSE)',
+        output: '155M',
+        paramNotes: 'lookup_value: giá trị dò hàng ngang ("T2"); table_array: vùng bảng; row_index_num: thứ tự hàng cần lấy (2); FALSE: khớp tuyệt đối.',
+        sandboxFunc: 'VLOOKUP'
+      },
+      {
+        id: 'xlookup',
+        cat: 'lookup',
+        name: 'XLOOKUP',
+        summary: 'Hàm dò tìm hiện đại thay thế VLOOKUP/HLOOKUP, dò được mọi hướng (trái, phải, trên, dưới) và có sẵn giá trị khi không tìm thấy.',
+        syntax: '=XLOOKUP(lookup_value, lookup_array, return_array, [if_not_found], [match_mode], [search_mode])',
+        miniTable: {
+          headers: ['A: Mã NV', 'B: Họ tên', 'C: Lương'],
+          rows: [
+            ['NV01', 'Lan Anh', '18,000,000'],
+            ['NV02', 'Minh Đức', '22,000,000']
+          ]
+        },
+        exampleFormula: '=XLOOKUP("NV02", $A$2:$A$3, $C$2:$C$3, "Không có")',
+        output: '22,000,000',
+        paramNotes: 'lookup_array: cột/hàng dò tìm; return_array: cột/hàng trả kết quả (không cần đếm cột); if_not_found: thông báo thay thế lỗi #N/A.',
+        sandboxFunc: 'INDEX_MATCH'
+      },
+      {
+        id: 'index',
+        cat: 'lookup',
+        name: 'INDEX',
+        summary: 'Trả về giá trị tại giao điểm của số thứ tự hàng và số thứ tự cột trong một vùng dữ liệu xác định.',
+        syntax: '=INDEX(array, row_num, [column_num])',
+        miniTable: {
+          headers: ['B: Toán', 'C: Lý', 'D: Hóa'],
+          rows: [
+            ['8.0', '7.5', '9.0'],
+            ['6.5', '8.5', '7.0']
+          ]
+        },
+        exampleFormula: '=INDEX($B$2:$D$3, 2, 3)',
+        output: '7.0',
+        paramNotes: 'array: vùng dữ liệu; row_num: vị trí hàng trong vùng (2); column_num: vị trí cột trong vùng (3).',
+        sandboxFunc: 'INDEX_MATCH'
+      },
+      {
+        id: 'match',
+        cat: 'lookup',
+        name: 'MATCH',
+        summary: 'Tìm vị trí tương đối (số thứ tự hàng hoặc cột) của một giá trị trong một hàng hoặc cột.',
+        syntax: '=MATCH(lookup_value, lookup_array, [match_type])',
+        miniTable: {
+          headers: ['A: Môn học', 'B: Thứ tự'],
+          rows: [
+            ['Toán', '1'],
+            ['Tiếng Anh', '2']
+          ]
+        },
+        exampleFormula: '=MATCH("Tiếng Anh", $A$1:$A$2, 0)',
+        output: '2',
+        paramNotes: 'lookup_value: giá trị cần tìm vị trí; lookup_array: 1 cột hoặc 1 hàng; match_type = 0: tìm chính xác.',
+        sandboxFunc: 'INDEX_MATCH'
+      },
+      {
+        id: 'index-match',
+        cat: 'lookup',
+        name: 'INDEX + MATCH',
+        summary: 'Cặp hàm dò tìm linh hoạt: dò được cột bên trái, dò 2 chiều theo hàng & cột và không hỏng khi chèn/xóa cột.',
+        syntax: '=INDEX(return_range, MATCH(lookup_val, lookup_range, 0))',
+        miniTable: {
+          headers: ['A: Mã', 'B: Tên SP', 'C: Tồn'],
+          rows: [
+            ['M1', 'Áo thun', '40'],
+            ['M2', 'Quần jeans', '25']
+          ]
+        },
+        exampleFormula: '=INDEX($A$2:$A$3, MATCH("Quần jeans", $B$2:$B$3, 0))',
+        output: 'M2',
+        paramNotes: 'MATCH tìm số hàng chứa "Quần jeans" ở cột B, sau đó INDEX trả về mã tương ứng ở cột A bên trái.',
+        sandboxFunc: 'INDEX_MATCH'
+      },
+      {
+        id: 'offset',
+        cat: 'lookup',
+        name: 'OFFSET',
+        summary: 'Trả về tham chiếu đến một ô hoặc vùng ô dịch chuyển theo số hàng và số cột tính từ ô gốc.',
+        syntax: '=OFFSET(reference, rows, cols, [height], [width])',
+        miniTable: {
+          headers: ['A1: Gốc', 'B1', 'C1'],
+          rows: [
+            ['100', '200', '300'],
+            ['400', '500', '600']
+          ]
+        },
+        exampleFormula: '=OFFSET(A1, 1, 2)',
+        output: '600',
+        paramNotes: 'reference: ô gốc (A1); rows: số hàng dịch xuống (+)/lên (-); cols: số cột dịch phải (+)/trái (-).',
+        sandboxFunc: 'VLOOKUP'
+      },
+      {
+        id: 'indirect',
+        cat: 'lookup',
+        name: 'INDIRECT',
+        summary: 'Chuyển đổi một chuỗi văn bản có dạng địa chỉ ô hoặc tên vùng thành tham chiếu ô thực tế.',
+        syntax: '=INDIRECT(ref_text, [a1])',
+        miniTable: {
+          headers: ['A1: Tên ô', 'B1: Dữ liệu'],
+          rows: [
+            ['C2', 'Thành công'],
+            ['C2 (giá trị)', 'Thành công']
+          ]
+        },
+        exampleFormula: '=INDIRECT(A1)',
+        output: 'Thành công',
+        paramNotes: 'ref_text: chuỗi địa chỉ ô (ví dụ "C2" hoặc "Sheet2!B5"); a1 = TRUE (mặc định) dùng kiểu tham chiếu A1.',
+        sandboxFunc: 'VLOOKUP'
+      },
+
+      // ==================== NHÓM 2: LOGIC & ĐIỀU KIỆN ====================
+      {
+        id: 'if',
+        cat: 'logic',
+        name: 'IF',
+        summary: 'Kiểm tra một điều kiện logic và trả về một giá trị nếu ĐÚNG (TRUE), giá trị khác nếu SAI (FALSE).',
+        syntax: '=IF(logical_test, value_if_true, [value_if_false])',
+        miniTable: {
+          headers: ['A: Điểm', 'B: Kết quả'],
+          rows: [
+            ['8.5', 'Đạt'],
+            ['4.0', 'Trượt']
+          ]
+        },
+        exampleFormula: '=IF(A2>=5, "Đạt", "Trượt")',
+        output: 'Đạt',
+        paramNotes: 'logical_test: điều kiện so sánh (A2>=5); value_if_true: kết quả khi đúng; value_if_false: kết quả khi sai.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'ifs',
+        cat: 'logic',
+        name: 'IFS',
+        summary: 'Kiểm tra tuần tự nhiều điều kiện độc lập và trả về giá trị ứng với điều kiện ĐÚNG đầu tiên (gọn hơn IF lồng nhau).',
+        syntax: '=IFS(condition1, value1, [condition2, value2], ...)',
+        miniTable: {
+          headers: ['A: Điểm', 'B: Xếp loại'],
+          rows: [
+            ['9.0', 'Giỏi'],
+            ['7.5', 'Khá']
+          ]
+        },
+        exampleFormula: '=IFS(A2>=8.5, "Giỏi", A2>=7, "Khá", A2>=5, "Đạt")',
+        output: 'Giỏi',
+        paramNotes: 'Nhập từng cặp điều kiện và giá trị tương ứng; nên đặt điều kiện chặt/cao nhất trước và có thể thêm TRUE làm nhánh mặc định cuối cùng.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'and',
+        cat: 'logic',
+        name: 'AND',
+        summary: 'Trả về TRUE chỉ khi TẤT CẢ các điều kiện bên trong đều đúng; chỉ cần 1 điều kiện sai sẽ trả về FALSE.',
+        syntax: '=AND(logical1, [logical2], ...)',
+        miniTable: {
+          headers: ['A: Doanh số', 'B: KPI'],
+          rows: [
+            ['120M', '95'],
+            ['120M', '70']
+          ]
+        },
+        exampleFormula: '=AND(A2>=100, B2>=80)',
+        output: 'TRUE',
+        paramNotes: 'logical1, logical2,...: các biểu thức logic cần thỏa mãn đồng thời (thường lồng trong hàm IF).',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'or',
+        cat: 'logic',
+        name: 'OR',
+        summary: 'Trả về TRUE nếu CÓ ÍT NHẤT MỘT điều kiện đúng; chỉ trả về FALSE khi tất cả điều kiện đều sai.',
+        syntax: '=OR(logical1, [logical2], ...)',
+        miniTable: {
+          headers: ['A: VIP', 'B: Đơn hàng'],
+          rows: [
+            ['Có', '300,000'],
+            ['Không', '200,000']
+          ]
+        },
+        exampleFormula: '=OR(A2="Có", B2>=500000)',
+        output: 'TRUE',
+        paramNotes: 'Trả về TRUE ngay khi một trong các điều kiện đạt; nếu toàn bộ sai mới trả về FALSE.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'not',
+        cat: 'logic',
+        name: 'NOT',
+        summary: 'Đảo ngược giá trị logic: biến TRUE thành FALSE và biến FALSE thành TRUE.',
+        syntax: '=NOT(logical)',
+        miniTable: {
+          headers: ['A: Đã khóa', 'B: Đảo ngược'],
+          rows: [
+            ['FALSE', 'TRUE'],
+            ['TRUE', 'FALSE']
+          ]
+        },
+        exampleFormula: '=NOT(A2="Đã khóa")',
+        output: 'TRUE',
+        paramNotes: 'logical: biểu thức hoặc giá trị logic cần đảo ngược.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'iferror',
+        cat: 'logic',
+        name: 'IFERROR',
+        summary: 'Bắt mọi lỗi công thức (#N/A, #VALUE!, #REF!, #DIV/0!, #NAME?...) và trả về giá trị thay thế gọn đẹp.',
+        syntax: '=IFERROR(value, value_if_error)',
+        miniTable: {
+          headers: ['A: Doanh thu', 'B: SL đơn'],
+          rows: [
+            ['5,000,000', '0'],
+            ['8,000,000', '4']
+          ]
+        },
+        exampleFormula: '=IFERROR(A2/B2, 0)',
+        output: '0',
+        paramNotes: 'value: công thức hoặc phép tính có thể gây lỗi; value_if_error: giá trị trả về nếu xảy ra lỗi.',
+        sandboxFunc: 'VLOOKUP'
+      },
+      {
+        id: 'switch',
+        cat: 'logic',
+        name: 'SWITCH',
+        summary: 'So sánh một biểu thức/giá trị với danh sách các trường hợp khớp chính xác và trả về kết quả tương ứng.',
+        syntax: '=SWITCH(expression, value1, result1, [default_or_value2, result2], ...)',
+        miniTable: {
+          headers: ['A: Mã cấp', 'B: Phụ cấp'],
+          rows: [
+            ['L1', '1,000,000'],
+            ['L2', '2,500,000']
+          ]
+        },
+        exampleFormula: '=SWITCH(A2, "L1", 1000000, "L2", 2500000, 0)',
+        output: '1,000,000',
+        paramNotes: 'expression: giá trị đem so sánh; các cặp value/result: giá trị khớp và kết quả; tham số cuối cùng (nếu lẻ) là giá trị mặc định.',
+        sandboxFunc: 'IF'
+      },
+
+      // ==================== NHÓM 3: THỐNG KÊ & ĐIỀU KIỆN ====================
+      {
+        id: 'sum',
+        cat: 'stats',
+        name: 'SUM',
+        summary: 'Tính tổng tất cả các số trong một hoặc nhiều ô, vùng dữ liệu.',
+        syntax: '=SUM(number1, [number2], ...)',
+        miniTable: {
+          headers: ['A: T1', 'B: T2', 'C: T3'],
+          rows: [
+            ['10', '20', '30'],
+            ['5', '15', '25']
+          ]
+        },
+        exampleFormula: '=SUM(A2:C2)',
+        output: '60',
+        paramNotes: 'number1, number2,...: các số, ô hoặc vùng ô cần cộng tổng (tự động bỏ qua ô trống và văn bản).',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'average',
+        cat: 'stats',
+        name: 'AVERAGE',
+        summary: 'Tính trung bình cộng của các giá trị số trong vùng dữ liệu đã chọn.',
+        syntax: '=AVERAGE(number1, [number2], ...)',
+        miniTable: {
+          headers: ['A: Điểm 1', 'B: Điểm 2', 'C: Điểm 3'],
+          rows: [
+            ['7', '8', '9'],
+            ['6', '8', '10']
+          ]
+        },
+        exampleFormula: '=AVERAGE(A2:C2)',
+        output: '8',
+        paramNotes: 'Chỉ tính trên các ô chứa số; ô trống hoặc chữ không tính vào mẫu số chia trung bình.',
+        sandboxFunc: 'AVERAGEIF'
+      },
+      {
+        id: 'count',
+        cat: 'stats',
+        name: 'COUNT',
+        summary: 'Đếm số lượng ô chứa giá trị số (bao gồm cả ngày tháng lưu dưới dạng số) trong vùng chọn.',
+        syntax: '=COUNT(value1, [value2], ...)',
+        miniTable: {
+          headers: ['A1', 'A2', 'A3', 'A4'],
+          rows: [
+            ['100', 'Hết', '250', ''],
+            ['Số: 2', 'Chữ: 1', 'Trống: 1', '']
+          ]
+        },
+        exampleFormula: '=COUNT(A1:A4)',
+        output: '2',
+        paramNotes: 'Chỉ đếm ô có dữ liệu số; bỏ qua ô trống, lỗi và chuỗi văn bản thuần.',
+        sandboxFunc: 'COUNTIFS'
+      },
+      {
+        id: 'counta',
+        cat: 'stats',
+        name: 'COUNTA',
+        summary: 'Đếm tất cả các ô không rỗng (bao gồm số, chữ, ngày tháng, lỗi, chuỗi rỗng "").',
+        syntax: '=COUNTA(value1, [value2], ...)',
+        miniTable: {
+          headers: ['A1', 'A2', 'A3', 'A4'],
+          rows: [
+            ['SP01', 'Chuột', '250000', ''],
+            ['Có 3 ô không trống', '', '', '']
+          ]
+        },
+        exampleFormula: '=COUNTA(A1:A4)',
+        output: '3',
+        paramNotes: 'Dùng để kiểm tra số lượng bản ghi hoặc ô đã được nhập liệu.',
+        sandboxFunc: 'COUNTIFS'
+      },
+      {
+        id: 'countblank',
+        cat: 'stats',
+        name: 'COUNTBLANK',
+        summary: 'Đếm số lượng ô trống (hoặc trả về chuỗi rỗng "") trong một vùng dữ liệu.',
+        syntax: '=COUNTBLANK(range)',
+        miniTable: {
+          headers: ['A1', 'A2', 'A3', 'A4'],
+          rows: [
+            ['NV01', '', 'NV03', ''],
+            ['Có 2 ô trống', '', '', '']
+          ]
+        },
+        exampleFormula: '=COUNTBLANK(A1:A4)',
+        output: '2',
+        paramNotes: 'range: vùng ô cần đếm số ô trống; hữu ích khi rà soát dữ liệu thiếu.',
+        sandboxFunc: 'COUNTIFS'
+      },
+      {
+        id: 'min',
+        cat: 'stats',
+        name: 'MIN',
+        summary: 'Tìm giá trị số nhỏ nhất trong một tập hợp giá trị hoặc vùng ô.',
+        syntax: '=MIN(number1, [number2], ...)',
+        miniTable: {
+          headers: ['A: Giá 1', 'B: Giá 2', 'C: Giá 3'],
+          rows: [
+            ['450,000', '320,000', '590,000'],
+            ['Nhỏ nhất:', '320,000', '']
+          ]
+        },
+        exampleFormula: '=MIN(A2:C2)',
+        output: '320,000',
+        paramNotes: 'Trả về số nhỏ nhất trong danh sách tham số; bỏ qua ô trống và chữ.',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'max',
+        cat: 'stats',
+        name: 'MAX',
+        summary: 'Tìm giá trị số lớn nhất trong một tập hợp giá trị hoặc vùng ô.',
+        syntax: '=MAX(number1, [number2], ...)',
+        miniTable: {
+          headers: ['A: Giá 1', 'B: Giá 2', 'C: Giá 3'],
+          rows: [
+            ['450,000', '320,000', '590,000'],
+            ['Lớn nhất:', '590,000', '']
+          ]
+        },
+        exampleFormula: '=MAX(A2:C2)',
+        output: '590,000',
+        paramNotes: 'Trả về số lớn nhất trong danh sách tham số; bỏ qua ô trống và chữ.',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'sumif',
+        cat: 'stats',
+        name: 'SUMIF',
+        summary: 'Tính tổng các giá trị trong vùng tính tổng thỏa mãn 1 điều kiện cho trước.',
+        syntax: '=SUMIF(range, criteria, [sum_range])',
+        miniTable: {
+          headers: ['A: Danh mục', 'B: Thành tiền'],
+          rows: [
+            ['Phụ kiện', '300,000'],
+            ['Màn hình', '4,500,000'],
+            ['Phụ kiện', '200,000']
+          ]
+        },
+        exampleFormula: '=SUMIF(A2:A4, "Phụ kiện", B2:B4)',
+        output: '500,000',
+        paramNotes: 'range: vùng xét điều kiện; criteria: điều kiện ("Phụ kiện", ">100", ô tham chiếu); sum_range: vùng cộng tổng.',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'sumifs',
+        cat: 'stats',
+        name: 'SUMIFS',
+        summary: 'Tính tổng các ô thỏa mãn ĐỒNG THỜI nhiều điều kiện (lưu ý: sum_range nằm ở tham số đầu tiên).',
+        syntax: '=SUMIFS(sum_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)',
+        miniTable: {
+          headers: ['A: Vùng', 'B: Loại', 'C: Doanh thu'],
+          rows: [
+            ['HCM', 'Sỉ', '50M'],
+            ['HCM', 'Lẻ', '20M'],
+            ['HCM', 'Sỉ', '30M']
+          ]
+        },
+        exampleFormula: '=SUMIFS(C2:C4, A2:A4, "HCM", B2:B4, "Sỉ")',
+        output: '80M',
+        paramNotes: 'sum_range: vùng cần tính tổng; tiếp theo là từng cặp (vùng điều kiện, điều kiện).',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'countif',
+        cat: 'stats',
+        name: 'COUNTIF',
+        summary: 'Đếm số ô trong một vùng thỏa mãn 1 điều kiện xác định.',
+        syntax: '=COUNTIF(range, criteria)',
+        miniTable: {
+          headers: ['A: Trạng thái'],
+          rows: [
+            ['Còn hàng'],
+            ['Hết hàng'],
+            ['Còn hàng']
+          ]
+        },
+        exampleFormula: '=COUNTIF(A2:A4, "Còn hàng")',
+        output: '2',
+        paramNotes: 'range: vùng cần đếm; criteria: điều kiện dạng chuỗi, số hoặc biểu thức có ký tự đại diện (*, ?).',
+        sandboxFunc: 'COUNTIFS'
+      },
+      {
+        id: 'countifs',
+        cat: 'stats',
+        name: 'COUNTIFS',
+        summary: 'Đếm số bản ghi/ô thỏa mãn đồng thời nhiều điều kiện trên các vùng khác nhau.',
+        syntax: '=COUNTIFS(criteria_range1, criteria1, [criteria_range2, criteria2], ...)',
+        miniTable: {
+          headers: ['A: Danh mục', 'B: Tồn kho'],
+          rows: [
+            ['Laptop', '15'],
+            ['Laptop', '0'],
+            ['Laptop', '8']
+          ]
+        },
+        exampleFormula: '=COUNTIFS(A2:A4, "Laptop", B2:B4, ">0")',
+        output: '2',
+        paramNotes: 'Mỗi cặp tham số gồm 1 vùng điều kiện và 1 điều kiện; các vùng phải có cùng kích thước.',
+        sandboxFunc: 'COUNTIFS'
+      },
+      {
+        id: 'averageif',
+        cat: 'stats',
+        name: 'AVERAGEIF',
+        summary: 'Tính trung bình cộng các giá trị thỏa mãn 1 điều kiện cho trước.',
+        syntax: '=AVERAGEIF(range, criteria, [average_range])',
+        miniTable: {
+          headers: ['A: Nhóm', 'B: Giá bán'],
+          rows: [
+            ['Audio', '400,000'],
+            ['Audio', '600,000'],
+            ['Key', '1,000,000']
+          ]
+        },
+        exampleFormula: '=AVERAGEIF(A2:A4, "Audio", B2:B4)',
+        output: '500,000',
+        paramNotes: 'range: vùng xét điều kiện; criteria: điều kiện; average_range: vùng tính trung bình (nếu bỏ qua sẽ lấy trung bình chính range).',
+        sandboxFunc: 'AVERAGEIF'
+      },
+      {
+        id: 'averageifs',
+        cat: 'stats',
+        name: 'AVERAGEIFS',
+        summary: 'Tính trung bình cộng các ô thỏa mãn đồng thời nhiều điều kiện.',
+        syntax: '=AVERAGEIFS(average_range, criteria_range1, criteria1, [criteria_range2, criteria2], ...)',
+        miniTable: {
+          headers: ['A: Khu vực', 'B: Đạt', 'C: Điểm'],
+          rows: [
+            ['HN', 'Có', '8.0'],
+            ['HN', 'Có', '9.0'],
+            ['HN', 'Không', '5.0']
+          ]
+        },
+        exampleFormula: '=AVERAGEIFS(C2:C4, A2:A4, "HN", B2:B4, "Có")',
+        output: '8.5',
+        paramNotes: 'average_range: vùng tính trung bình; theo sau là các cặp vùng điều kiện và điều kiện.',
+        sandboxFunc: 'AVERAGEIF'
+      },
+
+      // ==================== NHÓM 4: VĂN BẢN / CHUỖI ====================
+      {
+        id: 'left',
+        cat: 'text',
+        name: 'LEFT',
+        summary: 'Trích xuất một số lượng ký tự nhất định tính từ bên trái của chuỗi văn bản.',
+        syntax: '=LEFT(text, [num_chars])',
+        miniTable: {
+          headers: ['A: Mã đơn'],
+          rows: [
+            ['VN-2026-001'],
+            ['2 ký tự trái: VN']
+          ]
+        },
+        exampleFormula: '=LEFT(A2, 2)',
+        output: 'VN',
+        paramNotes: 'text: chuỗi gốc; num_chars: số ký tự muốn lấy từ trái sang (mặc định là 1).',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'right',
+        cat: 'text',
+        name: 'RIGHT',
+        summary: 'Trích xuất một số lượng ký tự nhất định tính từ bên phải của chuỗi văn bản.',
+        syntax: '=RIGHT(text, [num_chars])',
+        miniTable: {
+          headers: ['A: Mã đơn'],
+          rows: [
+            ['VN-2026-001'],
+            ['3 ký tự phải: 001']
+          ]
+        },
+        exampleFormula: '=RIGHT(A2, 3)',
+        output: '001',
+        paramNotes: 'text: chuỗi gốc; num_chars: số ký tự muốn lấy từ phải sang (mặc định là 1).',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'mid',
+        cat: 'text',
+        name: 'MID',
+        summary: 'Trích xuất chuỗi con bắt đầu từ vị trí bất kỳ ở giữa chuỗi với độ dài xác định.',
+        syntax: '=MID(text, start_num, num_chars)',
+        miniTable: {
+          headers: ['A: Mã đơn'],
+          rows: [
+            ['VN-2026-001'],
+            ['Từ vị trí 4, lấy 4: 2026']
+          ]
+        },
+        exampleFormula: '=MID(A2, 4, 4)',
+        output: '2026',
+        paramNotes: 'text: chuỗi gốc; start_num: vị trí ký tự bắt đầu (tính từ 1); num_chars: số ký tự cần lấy.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'len',
+        cat: 'text',
+        name: 'LEN',
+        summary: 'Đếm tổng số ký tự của một chuỗi văn bản (tính cả dấu cách và ký tự đặc biệt).',
+        syntax: '=LEN(text)',
+        miniTable: {
+          headers: ['A: Mã SKU'],
+          rows: [
+            ['SKU-01'],
+            ['Độ dài: 6']
+          ]
+        },
+        exampleFormula: '=LEN(A2)',
+        output: '6',
+        paramNotes: 'text: chuỗi hoặc ô cần đếm ký tự; thường dùng kết hợp LEFT/RIGHT/FIND để tách chuỗi.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'trim',
+        cat: 'text',
+        name: 'TRIM',
+        summary: 'Xóa khoảng trắng dư thừa ở đầu và cuối chuỗi, đồng thời rút gọn nhiều khoảng trắng liên tiếp ở giữa thành 1 dấu cách.',
+        syntax: '=TRIM(text)',
+        miniTable: {
+          headers: ['A: Tên nhập thô'],
+          rows: [
+            ['  Nguyễn   Văn  An  '],
+            ['Nguyễn Văn An']
+          ]
+        },
+        exampleFormula: '=TRIM(A2)',
+        output: 'Nguyễn Văn An',
+        paramNotes: 'Rất hữu ích khi làm sạch dữ liệu copy từ web/ERP trước khi dùng VLOOKUP hoặc so sánh.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'concat',
+        cat: 'text',
+        name: 'CONCAT / CONCATENATE',
+        summary: 'Nối nhiều chuỗi văn bản hoặc vùng dữ liệu lại với nhau (CONCAT hỗ trợ cả vùng ô trên Excel mới/Google Sheets).',
+        syntax: '=CONCAT(text1, [text2], ...)',
+        miniTable: {
+          headers: ['A: Họ', 'B: Tên'],
+          rows: [
+            ['Trần', 'Minh'],
+            ['Nối: TrầnMinh']
+          ]
+        },
+        exampleFormula: '=CONCAT(A2, B2)',
+        output: 'TrầnMinh',
+        paramNotes: 'Nếu muốn có dấu cách hoặc dấu gạch ngang giữa các phần, hãy thêm chuỗi phân cách như " " hoặc "-".',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'textjoin',
+        cat: 'text',
+        name: 'TEXTJOIN',
+        summary: 'Nối nhiều ô/vùng dữ liệu bằng một ký tự phân cách chung và có tùy chọn bỏ qua ô trống.',
+        syntax: '=TEXTJOIN(delimiter, ignore_empty, text1, [text2], ...)',
+        miniTable: {
+          headers: ['A: Tag 1', 'B: Tag 2', 'C: Tag 3'],
+          rows: [
+            ['Mới', '', 'Hot'],
+            ['Kết quả: Mới, Hot']
+          ]
+        },
+        exampleFormula: '=TEXTJOIN(", ", TRUE, A2:C2)',
+        output: 'Mới, Hot',
+        paramNotes: 'delimiter: ký tự ngăn cách (", "); ignore_empty = TRUE: bỏ qua ô trống; text1...: các chuỗi hoặc vùng nối.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'substitute',
+        cat: 'text',
+        name: 'SUBSTITUTE',
+        summary: 'Thay thế một đoạn văn bản cụ thể bằng văn bản mới trong chuỗi (có thể chọn thay tất cả hoặc chỉ lần xuất hiện thứ n).',
+        syntax: '=SUBSTITUTE(text, old_text, new_text, [instance_num])',
+        miniTable: {
+          headers: ['A: Số điện thoại'],
+          rows: [
+            ['090-123-456'],
+            ['090123456']
+          ]
+        },
+        exampleFormula: '=SUBSTITUTE(A2, "-", "")',
+        output: '090123456',
+        paramNotes: 'old_text: đoạn chữ cần thay; new_text: chữ thay thế; instance_num: số lần xuất hiện cần đổi (bỏ qua để đổi tất cả).',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'replace',
+        cat: 'text',
+        name: 'REPLACE',
+        summary: 'Thay thế một đoạn ký tự dựa trên VỊ TRÍ bắt đầu và SỐ LƯỢNG ký tự của chuỗi gốc.',
+        syntax: '=REPLACE(old_text, start_num, num_chars, new_text)',
+        miniTable: {
+          headers: ['A: Mã thẻ'],
+          rows: [
+            ['1234-5678'],
+            ['****-5678']
+          ]
+        },
+        exampleFormula: '=REPLACE(A2, 1, 4, "****")',
+        output: '****-5678',
+        paramNotes: 'Khác SUBSTITUTE (tìm theo nội dung chữ), REPLACE thay theo vị trí start_num và độ dài num_chars.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'find',
+        cat: 'text',
+        name: 'FIND',
+        summary: 'Tìm vị trí ký tự đầu tiên của chuỗi con trong chuỗi lớn (CÓ phân biệt chữ hoa/thường, không hỗ trợ ký tự đại diện).',
+        syntax: '=FIND(find_text, within_text, [start_num])',
+        miniTable: {
+          headers: ['A: Email'],
+          rows: [
+            ['nam.tran@gmail.com'],
+            ['Vị trí "@": 9']
+          ]
+        },
+        exampleFormula: '=FIND("@", A2)',
+        output: '9',
+        paramNotes: 'find_text: chuỗi cần tìm; within_text: chuỗi gốc; start_num: vị trí bắt đầu dò (mặc định 1).',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'search',
+        cat: 'text',
+        name: 'SEARCH',
+        summary: 'Tìm vị trí ký tự đầu tiên của chuỗi con trong chuỗi lớn (KHÔNG phân biệt hoa/thường và hỗ trợ ký tự đại diện *, ?).',
+        syntax: '=SEARCH(find_text, within_text, [start_num])',
+        miniTable: {
+          headers: ['A: Tiêu đề'],
+          rows: [
+            ['Báo cáo Excel 2026'],
+            ['Vị trí "excel": 9']
+          ]
+        },
+        exampleFormula: '=SEARCH("excel", A2)',
+        output: '9',
+        paramNotes: 'Tương tự FIND nhưng không phân biệt chữ hoa/thường; trả về #VALUE! nếu không tìm thấy.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'upper',
+        cat: 'text',
+        name: 'UPPER',
+        summary: 'Chuyển toàn bộ chữ cái trong chuỗi sang CHỮ IN HOA.',
+        syntax: '=UPPER(text)',
+        miniTable: {
+          headers: ['A: Mã vùng'],
+          rows: [
+            ['hcm-01'],
+            ['HCM-01']
+          ]
+        },
+        exampleFormula: '=UPPER(A2)',
+        output: 'HCM-01',
+        paramNotes: 'text: chuỗi văn bản cần chuyển thành chữ hoa.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'lower',
+        cat: 'text',
+        name: 'LOWER',
+        summary: 'Chuyển toàn bộ chữ cái trong chuỗi sang chữ thường.',
+        syntax: '=LOWER(text)',
+        miniTable: {
+          headers: ['A: Email'],
+          rows: [
+            ['Admin@Company.VN'],
+            ['admin@company.vn']
+          ]
+        },
+        exampleFormula: '=LOWER(A2)',
+        output: 'admin@company.vn',
+        paramNotes: 'text: chuỗi văn bản cần chuyển sang chữ thường (rất hay dùng khi chuẩn hóa email).',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'proper',
+        cat: 'text',
+        name: 'PROPER',
+        summary: 'Viết hoa chữ cái đầu tiên của mỗi từ trong chuỗi văn bản và chuyển các chữ còn lại thành chữ thường.',
+        syntax: '=PROPER(text)',
+        miniTable: {
+          headers: ['A: Họ tên'],
+          rows: [
+            ['nguyễn thị mai'],
+            ['Nguyễn Thị Mai']
+          ]
+        },
+        exampleFormula: '=PROPER(A2)',
+        output: 'Nguyễn Thị Mai',
+        paramNotes: 'text: chuỗi cần viết hoa đầu từ; dùng nhanh cho danh sách họ tên hoặc tên sản phẩm.',
+        sandboxFunc: 'TEXTJOIN'
+      },
+      {
+        id: 'text',
+        cat: 'text',
+        name: 'TEXT',
+        summary: 'Định dạng một số hoặc ngày tháng thành chuỗi văn bản theo mẫu định dạng tùy chỉnh.',
+        syntax: '=TEXT(value, format_text)',
+        miniTable: {
+          headers: ['A: Ngày / Số'],
+          rows: [
+            ['2026-11-23'],
+            ['23/11/2026']
+          ]
+        },
+        exampleFormula: '=TEXT(A2, "dd/mm/yyyy")',
+        output: '23/11/2026',
+        paramNotes: 'value: số hoặc ngày; format_text: mẫu định dạng như "#,##0", "dd/mm/yyyy", "mmmm" (tháng).',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'value',
+        cat: 'text',
+        name: 'VALUE',
+        summary: 'Chuyển đổi một chuỗi văn bản biểu diễn số (ví dụ "150000") thành giá trị số thực để tính toán.',
+        syntax: '=VALUE(text)',
+        miniTable: {
+          headers: ['A: Chuỗi số'],
+          rows: [
+            ['"250000"'],
+            ['250000 (số)']
+          ]
+        },
+        exampleFormula: '=VALUE(A2)',
+        output: '250000',
+        paramNotes: 'text: chuỗi đại diện cho số; khắc phục tình trạng số bị lưu dạng text không cộng trừ được.',
+        sandboxFunc: 'ROUND'
+      },
+
+      // ==================== NHÓM 5: NGÀY & GIỜ ====================
+      {
+        id: 'today',
+        cat: 'date',
+        name: 'TODAY',
+        summary: 'Trả về ngày hiện tại theo đồng hồ hệ thống (tự cập nhật mỗi khi mở lại hoặc tính toán lại bảng tính).',
+        syntax: '=TODAY()',
+        miniTable: {
+          headers: ['Hàm', 'Giá trị trả về'],
+          rows: [
+            ['=TODAY()', 'Ngày hôm nay (dd/mm/yyyy)']
+          ]
+        },
+        exampleFormula: '=TODAY()',
+        output: 'Ngày hiện tại',
+        paramNotes: 'Không có tham số; thường dùng để tính số ngày quá hạn, tuổi hoặc thâm niên.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'now',
+        cat: 'date',
+        name: 'NOW',
+        summary: 'Trả về cả ngày và giờ phút giây hiện tại theo hệ thống.',
+        syntax: '=NOW()',
+        miniTable: {
+          headers: ['Hàm', 'Giá trị trả về'],
+          rows: [
+            ['=NOW()', 'Ngày & Giờ hiện tại']
+          ]
+        },
+        exampleFormula: '=NOW()',
+        output: 'Ngày & Giờ hiện tại',
+        paramNotes: 'Không có tham số; định dạng ô theo kiểu Date/Time để hiển thị đầy đủ ngày và giờ.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'date',
+        cat: 'date',
+        name: 'DATE',
+        summary: 'Tạo giá trị ngày tháng hợp lệ từ 3 thành phần riêng biệt: Năm, Tháng, Ngày.',
+        syntax: '=DATE(year, month, day)',
+        miniTable: {
+          headers: ['A: Năm', 'B: Tháng', 'C: Ngày'],
+          rows: [
+            ['2026', '11', '23'],
+            ['23/11/2026', '', '']
+          ]
+        },
+        exampleFormula: '=DATE(A2, B2, C2)',
+        output: '23/11/2026',
+        paramNotes: 'year: số năm; month: số tháng (1-12, nếu vượt 12 sẽ tự cộng sang năm sau); day: số ngày.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'year',
+        cat: 'date',
+        name: 'YEAR',
+        summary: 'Trích xuất số năm (4 chữ số) từ một giá trị ngày tháng.',
+        syntax: '=YEAR(serial_number)',
+        miniTable: {
+          headers: ['A: Ngày nhập'],
+          rows: [
+            ['15/08/2026'],
+            ['2026']
+          ]
+        },
+        exampleFormula: '=YEAR(A2)',
+        output: '2026',
+        paramNotes: 'serial_number: ô hoặc giá trị ngày tháng hợp lệ của Excel.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'month',
+        cat: 'date',
+        name: 'MONTH',
+        summary: 'Trích xuất số tháng (từ 1 đến 12) từ một giá trị ngày tháng.',
+        syntax: '=MONTH(serial_number)',
+        miniTable: {
+          headers: ['A: Ngày nhập'],
+          rows: [
+            ['15/08/2026'],
+            ['8']
+          ]
+        },
+        exampleFormula: '=MONTH(A2)',
+        output: '8',
+        paramNotes: 'serial_number: giá trị ngày tháng; rất hay dùng để lọc hoặc tổng hợp báo cáo theo tháng.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'day',
+        cat: 'date',
+        name: 'DAY',
+        summary: 'Trích xuất ngày trong tháng (từ 1 đến 31) từ một giá trị ngày tháng.',
+        syntax: '=DAY(serial_number)',
+        miniTable: {
+          headers: ['A: Ngày nhập'],
+          rows: [
+            ['15/08/2026'],
+            ['15']
+          ]
+        },
+        exampleFormula: '=DAY(A2)',
+        output: '15',
+        paramNotes: 'serial_number: giá trị ngày tháng hợp lệ.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'datedif',
+        cat: 'date',
+        name: 'DATEDIF',
+        summary: 'Tính khoảng cách thời gian giữa ngày bắt đầu và ngày kết thúc theo đơn vị năm ("Y"), tháng ("M") hoặc ngày ("D").',
+        syntax: '=DATEDIF(start_date, end_date, unit)',
+        miniTable: {
+          headers: ['A: Vào làm', 'B: Hiện tại'],
+          rows: [
+            ['01/01/2022', '01/01/2026'],
+            ['Số năm ("Y"):', '4']
+          ]
+        },
+        exampleFormula: '=DATEDIF(A2, B2, "Y")',
+        output: '4',
+        paramNotes: 'start_date <= end_date; unit: "Y" (năm tròn), "M" (tháng tròn), "D" (tổng số ngày), "YM" (tháng lẻ sau khi trừ năm).',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'eomonth',
+        cat: 'date',
+        name: 'EOMONTH',
+        summary: 'Trả về ngày cuối cùng của tháng cách ngày bắt đầu một số tháng nhất định (0 = cuối tháng hiện tại).',
+        syntax: '=EOMONTH(start_date, months)',
+        miniTable: {
+          headers: ['A: Ngày', 'B: Số tháng'],
+          rows: [
+            ['10/02/2026', '0'],
+            ['28/02/2026', '']
+          ]
+        },
+        exampleFormula: '=EOMONTH(A2, B2)',
+        output: '28/02/2026',
+        paramNotes: 'start_date: ngày mốc; months: số tháng tới (+) hoặc lùi (-); dùng +1 để lấy ngày mùng 1 tháng kế tiếp.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'workday',
+        cat: 'date',
+        name: 'WORKDAY',
+        summary: 'Tính ngày làm việc (bỏ qua Thứ 7, Chủ nhật và danh sách ngày nghỉ lễ) sau một số ngày làm việc.',
+        syntax: '=WORKDAY(start_date, days, [holidays])',
+        miniTable: {
+          headers: ['A: Ngày bắt đầu', 'B: Số ngày'],
+          rows: [
+            ['20/11/2026 (T6)', '2'],
+            ['24/11/2026 (T3)', '']
+          ]
+        },
+        exampleFormula: '=WORKDAY(A2, B2)',
+        output: '24/11/2026',
+        paramNotes: 'start_date: ngày khởi đầu; days: số ngày làm việc; holidays (tùy chọn): vùng chứa các ngày nghỉ lễ.',
+        sandboxFunc: 'IF'
+      },
+      {
+        id: 'networkdays',
+        cat: 'date',
+        name: 'NETWORKDAYS',
+        summary: 'Đếm tổng số ngày làm việc thực tế (trừ Thứ 7, Chủ nhật và ngày lễ) giữa hai mốc ngày.',
+        syntax: '=NETWORKDAYS(start_date, end_date, [holidays])',
+        miniTable: {
+          headers: ['A: Từ ngày', 'B: Đến ngày'],
+          rows: [
+            ['01/11/2026', '07/11/2026'],
+            ['Ngày làm việc:', '5']
+          ]
+        },
+        exampleFormula: '=NETWORKDAYS(A2, B2)',
+        output: '5',
+        paramNotes: 'start_date: ngày đầu; end_date: ngày cuối (tính cả 2 đầu mút nếu là ngày làm việc); holidays: danh sách ngày lễ.',
+        sandboxFunc: 'IF'
+      },
+
+      // ==================== NHÓM 6: LÀM TRÒN & TOÁN HỌC ====================
+      {
+        id: 'round',
+        cat: 'math',
+        name: 'ROUND',
+        summary: 'Làm tròn số đến số chữ số thập phân chỉ định theo quy tắc thông thường (>= 5 làm tròn lên).',
+        syntax: '=ROUND(number, num_digits)',
+        miniTable: {
+          headers: ['A: Số gốc', 'B: Làm tròn'],
+          rows: [
+            ['1234.567', '1234.57'],
+            ['1234.567', '1200 (num_digits=-2)']
+          ]
+        },
+        exampleFormula: '=ROUND(A2, 2)',
+        output: '1234.57',
+        paramNotes: 'number: số cần làm tròn; num_digits > 0: số lẻ thập phân; = 0: số nguyên; < 0: làm tròn tới hàng chục/trăm/nghìn.',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'roundup',
+        cat: 'math',
+        name: 'ROUNDUP',
+        summary: 'Luôn làm tròn số LÊN (xa số 0) đến số chữ số chỉ định.',
+        syntax: '=ROUNDUP(number, num_digits)',
+        miniTable: {
+          headers: ['A: Số thùng cần'],
+          rows: [
+            ['4.12'],
+            ['5']
+          ]
+        },
+        exampleFormula: '=ROUNDUP(A2, 0)',
+        output: '5',
+        paramNotes: 'Thường dùng khi tính số thùng hàng, số xe hoặc số nhân sự cần thiết (không thể lẻ 0.12 thùng).',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'rounddown',
+        cat: 'math',
+        name: 'ROUNDDOWN',
+        summary: 'Luôn làm tròn số XUỐNG (về phía 0) đến số chữ số chỉ định.',
+        syntax: '=ROUNDDOWN(number, num_digits)',
+        miniTable: {
+          headers: ['A: Số dư'],
+          rows: [
+            ['9.99'],
+            ['9']
+          ]
+        },
+        exampleFormula: '=ROUNDDOWN(A2, 0)',
+        output: '9',
+        paramNotes: 'Luôn cắt bỏ phần lẻ vượt quá num_digits mà không làm tròn lên.',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'int',
+        cat: 'math',
+        name: 'INT',
+        summary: 'Làm tròn số xuống số nguyên gần nhất (về phía âm vô cùng).',
+        syntax: '=INT(number)',
+        miniTable: {
+          headers: ['A: Giá trị'],
+          rows: [
+            ['18.75'],
+            ['18']
+          ]
+        },
+        exampleFormula: '=INT(A2)',
+        output: '18',
+        paramNotes: 'number: số thực cần lấy phần nguyên làm tròn xuống (với số âm như -4.2, INT trả về -5).',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'mod',
+        cat: 'math',
+        name: 'MOD',
+        summary: 'Trả về số dư của phép chia một số cho số chia (cùng dấu với số chia).',
+        syntax: '=MOD(number, divisor)',
+        miniTable: {
+          headers: ['A: Số chia', 'B: Số bị chia'],
+          rows: [
+            ['10', '3'],
+            ['Số dư:', '1']
+          ]
+        },
+        exampleFormula: '=MOD(A2, B2)',
+        output: '1',
+        paramNotes: 'Rất hay dùng để kiểm tra số chẵn/lẻ (=MOD(A2,2)=0) hoặc tô màu xen kẽ hàng trong Conditional Formatting.',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'abs',
+        cat: 'math',
+        name: 'ABS',
+        summary: 'Trả về giá trị tuyệt đối của một số (luôn >= 0, bỏ dấu âm).',
+        syntax: '=ABS(number)',
+        miniTable: {
+          headers: ['A: Chênh lệch'],
+          rows: [
+            ['-350,000'],
+            ['350,000']
+          ]
+        },
+        exampleFormula: '=ABS(A2)',
+        output: '350,000',
+        paramNotes: 'number: số thực hoặc ô chứa số cần lấy giá trị tuyệt đối.',
+        sandboxFunc: 'ROUND'
+      },
+      {
+        id: 'large',
+        cat: 'math',
+        name: 'LARGE',
+        summary: 'Trả về giá trị lớn thứ k trong một tập dữ liệu (ví dụ k=1 là lớn nhất, k=2 là lớn thứ hai).',
+        syntax: '=LARGE(array, k)',
+        miniTable: {
+          headers: ['A: Điểm số'],
+          rows: [
+            ['78, 95, 88, 91'],
+            ['Lớn thứ 2 (k=2): 91']
+          ]
+        },
+        exampleFormula: '=LARGE(A2:A5, 2)',
+        output: '91',
+        paramNotes: 'array: vùng dữ liệu số; k: thứ hạng từ cao xuống thấp (1 <= k <= tổng số phần tử).',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'small',
+        cat: 'math',
+        name: 'SMALL',
+        summary: 'Trả về giá trị nhỏ thứ k trong một tập dữ liệu (ví dụ k=1 là nhỏ nhất, k=3 là nhỏ thứ ba).',
+        syntax: '=SMALL(array, k)',
+        miniTable: {
+          headers: ['A: Chi phí'],
+          rows: [
+            ['400, 150, 300, 500'],
+            ['Nhỏ thứ 2 (k=2): 300']
+          ]
+        },
+        exampleFormula: '=SMALL(A2:A5, 2)',
+        output: '300',
+        paramNotes: 'array: vùng dữ liệu số; k: thứ hạng từ thấp lên cao (1 <= k <= tổng số phần tử).',
+        sandboxFunc: 'SUMIFS'
+      },
+      {
+        id: 'rank',
+        cat: 'math',
+        name: 'RANK',
+        summary: 'Xếp hạng của một số trong danh sách các số (mặc định số lớn nhất xếp hạng 1).',
+        syntax: '=RANK(number, ref, [order])',
+        miniTable: {
+          headers: ['A: Điểm SV'],
+          rows: [
+            ['85 (ô A2) trong [70, 85, 95]'],
+            ['Hạng 2']
+          ]
+        },
+        exampleFormula: '=RANK(A2, $A$2:$A$4, 0)',
+        output: '2',
+        paramNotes: 'number: số cần xếp hạng; ref: danh sách so sánh; order = 0 hoặc bỏ qua: giảm dần (cao nhất hạng 1), order = 1: tăng dần.',
+        sandboxFunc: 'ROUND'
+      }
+,
+
+      // ==================== CÁC HÀM BỔ SUNG MỞ RỘNG ====================
+      {"id": "xmatch", "cat": "lookup", "name": "XMATCH", "summary": "Phiên bản nâng cấp của MATCH, tìm vị trí tương đối của phần tử theo chiều dọc hoặc ngang, hỗ trợ tìm chính xác mặc định, tìm từ dưới lên và ký tự đại diện.", "syntax": "=XMATCH(lookup_value, lookup_array, [match_mode], [search_mode])", "miniTable": {"headers": ["A: Mã lô", "B: Vị trí"], "rows": [["L01", "1"], ["L02", "2"], ["L01", "3 (tìm từ dưới lên)"]]}, "exampleFormula": "=XMATCH(\"L01\", $A$2:$A$4, 0, -1)", "output": "3", "paramNotes": "match_mode = 0 (khớp chính xác, mặc định); search_mode = -1 (dò ngược từ cuối lên đầu để lấy lần phát sinh mới nhất).", "sandboxFunc": "INDEX_MATCH"},
+      {"id": "choose", "cat": "lookup", "name": "CHOOSE", "summary": "Chọn và trả về một giá trị hoặc vùng dữ liệu từ danh sách đối số dựa theo số thứ tự chỉ mục (index_num).", "syntax": "=CHOOSE(index_num, value1, [value2], ...)", "miniTable": {"headers": ["A: Quý (1-4)", "B: Tên gọi"], "rows": [["3", "Quý III"], ["1", "Quý I"]]}, "exampleFormula": "=CHOOSE(A2, \"Quý I\", \"Quý II\", \"Quý III\", \"Quý IV\")", "output": "Quý III", "paramNotes": "index_num: số nguyên từ 1 đến 254; value1, value2...: danh sách giá trị hoặc vùng chọn tương ứng.", "sandboxFunc": "VLOOKUP"},
+      {"id": "choosecols", "cat": "lookup", "name": "CHOOSECOLS", "summary": "Trích xuất các cột được chỉ định từ một bảng hoặc mảng dữ liệu (hỗ trợ số âm để đếm từ cột cuối sang trái).", "syntax": "=CHOOSECOLS(array, col_num1, [col_num2], ...)", "miniTable": {"headers": ["A: Mã", "B: Tên", "C: Giá", "D: Tồn"], "rows": [["SP01", "Chuột", "320,000", "45"], ["Lấy cột 1 & 4:", "SP01 | 45", "", ""]]}, "exampleFormula": "=CHOOSECOLS($A$2:$D$2, 1, 4)", "output": "SP01 | 45", "paramNotes": "array: bảng nguồn; col_num1, col_num2...: thứ tự cột muốn trích xuất (dùng -1 để lấy cột cuối cùng).", "sandboxFunc": "INDEX_MATCH"},
+      {"id": "chooserows", "cat": "lookup", "name": "CHOOSEROWS", "summary": "Trích xuất các hàng cụ thể từ một bảng hoặc mảng dữ liệu theo danh sách chỉ số hàng.", "syntax": "=CHOOSEROWS(array, row_num1, [row_num2], ...)", "miniTable": {"headers": ["Hàng", "A: Sản phẩm", "B: Doanh thu"], "rows": [["1", "Laptop", "150M"], ["2", "Màn hình", "60M"], ["3", "Phụ kiện", "40M"]]}, "exampleFormula": "=CHOOSEROWS($A$2:$B$4, 1, -1)", "output": "Hàng 1 & Hàng 3", "paramNotes": "row_num1: số thứ tự hàng muốn lấy; nhập -1 để lấy hàng cuối cùng của bảng.", "sandboxFunc": "INDEX_MATCH"},
+      {"id": "address", "cat": "lookup", "name": "ADDRESS", "summary": "Tạo chuỗi địa chỉ ô (ví dụ \"$C$5\") từ số thứ tự hàng và số thứ tự cột cho trước.", "syntax": "=ADDRESS(row_num, column_num, [abs_num], [a1], [sheet_text])", "miniTable": {"headers": ["A: Hàng", "B: Cột", "C: Địa chỉ"], "rows": [["5", "3", "$C$5"], ["5", "3 (tương đối)", "C5"]]}, "exampleFormula": "=ADDRESS(A2, B2, 1)", "output": "$C$5", "paramNotes": "abs_num: 1 = tuyệt đối ($C$5), 2 = cố định hàng (C$5), 3 = cố định cột ($C5), 4 = tương đối (C5).", "sandboxFunc": "VLOOKUP"},
+      {"id": "row-column", "cat": "lookup", "name": "ROW / COLUMN", "summary": "ROW trả về số thứ tự hàng của một tham chiếu; COLUMN trả về số thứ tự cột (A=1, B=2, C=3...).", "syntax": "=ROW([reference])  |  =COLUMN([reference])", "miniTable": {"headers": ["Công thức", "Kết quả"], "rows": [["=ROW(C15)", "15"], ["=COLUMN(C15)", "3"]]}, "exampleFormula": "=ROW(C15)", "output": "15", "paramNotes": "Bỏ trống tham số sẽ trả về số hàng/cột của chính ô đang chứa công thức; hay dùng để đánh số thứ tự tự động.", "sandboxFunc": "INDEX_MATCH"},
+      {"id": "rows-columns", "cat": "lookup", "name": "ROWS / COLUMNS", "summary": "Đếm tổng số hàng (ROWS) hoặc tổng số cột (COLUMNS) có trong một vùng tham chiếu hoặc mảng.", "syntax": "=ROWS(array)  |  =COLUMNS(array)", "miniTable": {"headers": ["Vùng chọn", "Số hàng", "Số cột"], "rows": [["A2:G6", "5", "7"]]}, "exampleFormula": "=ROWS(A2:G6)", "output": "5", "paramNotes": "array: vùng ô cần đếm kích thước chiều cao (ROWS) hoặc chiều rộng (COLUMNS).", "sandboxFunc": "INDEX_MATCH"},
+      {"id": "filter", "cat": "dynamic", "name": "FILTER", "summary": "Lọc động toàn bộ các dòng (hoặc cột) trong bảng thỏa mãn một hoặc nhiều điều kiện, tự động đổ kết quả sang các ô lân cận.", "syntax": "=FILTER(array, include, [if_empty])", "miniTable": {"headers": ["A: Tên SP", "B: Danh mục", "C: Tồn"], "rows": [["Chuột", "Phụ kiện", "45"], ["Màn hình", "Màn hình", "8"], ["Bàn phím", "Phụ kiện", "18"]]}, "exampleFormula": "=FILTER($A$2:$C$4, $B$2:$B$4=\"Phụ kiện\", \"Không có\")", "output": "2 dòng Phụ kiện", "paramNotes": "array: bảng dữ liệu trả về; include: mảng điều kiện TRUE/FALSE (dùng * cho VÀ, + cho HOẶC); if_empty: giá trị khi rỗng.", "sandboxFunc": "FILTER"},
+      {"id": "unique", "cat": "dynamic", "name": "UNIQUE", "summary": "Trích xuất danh sách các giá trị duy nhất (loại bỏ trùng lặp) từ một cột, hàng hoặc bảng dữ liệu.", "syntax": "=UNIQUE(array, [by_col], [exactly_once])", "miniTable": {"headers": ["A: Danh mục gốc", "B: UNIQUE"], "rows": [["Phụ kiện", "Phụ kiện"], ["Màn hình", "Màn hình"], ["Phụ kiện", "Laptop"]]}, "exampleFormula": "=UNIQUE($C$2:$C$6)", "output": "Phụ kiện, Màn hình, Laptop", "paramNotes": "by_col = FALSE (lọc theo dòng, mặc định); exactly_once = TRUE chỉ lấy các mục xuất hiện đúng 1 lần.", "sandboxFunc": "UNIQUE"},
+      {"id": "sort", "cat": "dynamic", "name": "SORT", "summary": "Sắp xếp động nội dung của một vùng dữ liệu theo thứ tự tăng dần hoặc giảm dần dựa trên một hoặc nhiều cột.", "syntax": "=SORT(array, [sort_index], [sort_order], [by_col])", "miniTable": {"headers": ["A: Sản phẩm", "B: Giá bán"], "rows": [["Laptop", "15,900,000"], ["Màn hình", "4,600,000"], ["Chuột", "320,000"]]}, "exampleFormula": "=SORT($A$2:$B$4, 2, -1)", "output": "Xếp giá giảm dần", "paramNotes": "sort_index: thứ tự cột dùng để xếp (2); sort_order: 1 = tăng dần (A-Z, nhỏ-lớn), -1 = giảm dần.", "sandboxFunc": "SORT"},
+      {"id": "sortby", "cat": "dynamic", "name": "SORTBY", "summary": "Sắp xếp một bảng dựa trên giá trị của một hoặc nhiều vùng/cột khác (kể cả cột đó không nằm trong bảng kết quả).", "syntax": "=SORTBY(array, by_array1, [sort_order1], [by_array2, sort_order2], ...)", "miniTable": {"headers": ["A: Tên SP", "B: Doanh số (ẩn)"], "rows": [["SP01", "500"], ["SP02", "1,200"]]}, "exampleFormula": "=SORTBY($A$2:$A$3, $B$2:$B$3, -1)", "output": "SP02, SP01", "paramNotes": "Rất tiện khi chỉ muốn xuất cột Tên SP nhưng sắp xếp theo thứ tự của cột Doanh số hoặc Ngày tháng.", "sandboxFunc": "SORT"},
+      {"id": "sequence", "cat": "dynamic", "name": "SEQUENCE", "summary": "Tạo tự động một dãy số liên tiếp theo ma trận hàng × cột (thường dùng đánh STT hoặc tạo chuỗi ngày).", "syntax": "=SEQUENCE(rows, [columns], [start], [step])", "miniTable": {"headers": ["Công thức", "Kết quả mảng"], "rows": [["=SEQUENCE(4, 1, 1, 1)", "1; 2; 3; 4"], ["=SEQUENCE(1, 3, 10, 5)", "10, 15, 20"]]}, "exampleFormula": "=SEQUENCE(5, 1, 1, 1)", "output": "1, 2, 3, 4, 5", "paramNotes": "rows: số hàng; columns: số cột; start: số bắt đầu (mặc định 1); step: bước nhảy (mặc định 1).", "sandboxFunc": "SORT"},
+      {"id": "let", "cat": "dynamic", "name": "LET", "summary": "Gán tên cho các biến hoặc phép tính trung gian bên trong một công thức để tăng tốc độ tính toán và giúp công thức gọn dễ đọc.", "syntax": "=LET(name1, name_value1, [name2, name_value2], ..., calculation)", "miniTable": {"headers": ["Biến", "Biểu thức tính"], "rows": [["doanh_thu", "SUM(D2:D6)"], ["thue", "doanh_thu * 0.08"]]}, "exampleFormula": "=LET(dt, SUM(D2:D6), IF(dt>10000000, dt*0.95, dt))", "output": "Tính 1 lần, dùng nhiều lần", "paramNotes": "Tránh phải lặp lại cùng một đoạn VLOOKUP/SUMIFS dài nhiều lần trong công thức IF.", "sandboxFunc": "SUMIFS"},
+      {"id": "lambda", "cat": "dynamic", "name": "LAMBDA", "summary": "Tạo hàm tự định nghĩa có tham số riêng bằng công thức Excel thuần túy (không cần VBA) và lưu trong Name Manager để tái sử dụng.", "syntax": "=LAMBDA([parameter1, parameter2, ...], calculation)", "miniTable": {"headers": ["Tham số", "Biểu thức"], "rows": [["gia, thue", "gia * (1 + thue)"]]}, "exampleFormula": "=LAMBDA(gia, thue, gia*(1+thue))(100000, 0.08)", "output": "108,000", "paramNotes": "Đặt tên trong Formulas -> Name Manager (ví dụ TINH_VAT) để gọi lại =TINH_VAT(D2, 0.08) ở mọi sheet.", "sandboxFunc": "ROUND"},
+      {"id": "vstack-hstack", "cat": "dynamic", "name": "VSTACK / HSTACK", "summary": "VSTACK ghép nối nhiều bảng/vùng dữ liệu theo chiều dọc (chồng lên nhau); HSTACK ghép nối theo chiều ngang.", "syntax": "=VSTACK(array1, [array2], ...)  |  =HSTACK(array1, [array2], ...)", "miniTable": {"headers": ["Vùng 1", "Vùng 2", "Kết quả VSTACK"], "rows": [["A2:C4 (T1)", "A2:C4 (T2)", "Bảng gộp 6 dòng"]]}, "exampleFormula": "=VSTACK(Thang1!A2:C10, Thang2!A2:C10)", "output": "Bảng gộp tự động", "paramNotes": "Cực kỳ hữu ích để tổng hợp dữ liệu từ nhiều sheet hoặc nhiều vùng bảng thành một bảng duy nhất.", "sandboxFunc": "FILTER"},
+      {"id": "textsplit-before-after", "cat": "dynamic", "name": "TEXTSPLIT / TEXTBEFORE / TEXTAFTER", "summary": "Bộ 3 hàm tách chuỗi hiện đại: tách chuỗi thành nhiều cột/hàng theo dấu phân cách, hoặc lấy phần trước/sau ký tự chỉ định.", "syntax": "=TEXTSPLIT(text, col_delimiter, [row_delimiter], [ignore_empty])", "miniTable": {"headers": ["A: Chuỗi gốc", "TEXTBEFORE", "TEXTAFTER"], "rows": [["SP01-Laptop-2026", "SP01", "Laptop-2026"]]}, "exampleFormula": "=TEXTBEFORE(\"SP01-Laptop-2026\", \"-\")", "output": "SP01", "paramNotes": "Thay thế các công thức LEFT/MID/FIND phức tạp khi cần bóc tách mã hàng, email, địa chỉ.", "sandboxFunc": "TEXTJOIN"},
+      {"id": "tocol-torow", "cat": "dynamic", "name": "TOCOL / TOROW", "summary": "Chuyển đổi một bảng dữ liệu 2 chiều (nhiều hàng, nhiều cột) thành một cột duy nhất (TOCOL) hoặc một hàng duy nhất (TOROW).", "syntax": "=TOCOL(array, [ignore], [scan_by_column])", "miniTable": {"headers": ["Bảng 2x2", "TOCOL(..., 1)"], "rows": [["A | B", "A; B; C (bỏ ô trống)"], ["C | (trống)", ""]]}, "exampleFormula": "=TOCOL($A$2:$C$4, 1)", "output": "Danh sách 1 cột", "paramNotes": "ignore = 0 (giữ tất cả), 1 (bỏ ô trống), 2 (bỏ ô lỗi), 3 (bỏ cả ô trống và lỗi).", "sandboxFunc": "UNIQUE"},
+      {"id": "xor", "cat": "logic", "name": "XOR", "summary": "Hàm logic loại trừ (Exclusive OR): trả về TRUE khi số lượng điều kiện đúng là SỐ LẺ (với 2 điều kiện: đúng 1 trong 2 cái).", "syntax": "=XOR(logical1, [logical2], ...)", "miniTable": {"headers": ["A: ĐK 1", "B: ĐK 2", "XOR"], "rows": [["TRUE", "FALSE", "TRUE"], ["TRUE", "TRUE", "FALSE"]]}, "exampleFormula": "=XOR(A2=\"Sỉ\", B2=\"VIP\")", "output": "TRUE (chỉ 1 đúng)", "paramNotes": "Khác với OR (cả 2 cùng đúng vẫn TRUE), XOR trả về FALSE nếu cả hai điều kiện cùng đúng.", "sandboxFunc": "IF"},
+      {"id": "ifna", "cat": "logic", "name": "IFNA", "summary": "Chỉ bắt riêng lỗi #N/A (không tìm thấy dữ liệu trong VLOOKUP/XLOOKUP/MATCH) mà không che giấu các lỗi công thức khác.", "syntax": "=IFNA(value, value_if_na)", "miniTable": {"headers": ["Công thức", "Khi không có mã"], "rows": [["VLOOKUP(\"SP99\",...)", "#N/A"], ["IFNA(VLOOKUP(...), \"Chưa có\")", "Chưa có"]]}, "exampleFormula": "=IFNA(VLOOKUP(\"SP99\", $A$2:$D$6, 2, FALSE), \"Chưa có mã\")", "output": "Chưa có mã", "paramNotes": "An toàn hơn IFERROR vì nếu bạn gõ sai tên hàm (#NAME?) hoặc chia cho 0 (#DIV/0!), Excel vẫn báo lỗi để sửa.", "sandboxFunc": "VLOOKUP"},
+      {"id": "sumproduct", "cat": "stats", "name": "SUMPRODUCT", "summary": "Nhân từng phần tử tương ứng giữa các mảng/cột rồi cộng tổng các tích đó lại (tính tổng thành tiền hoặc tổng có nhiều điều kiện phức tạp).", "syntax": "=SUMPRODUCT(array1, [array2], [array3], ...)", "miniTable": {"headers": ["A: Đơn giá", "B: Số lượng"], "rows": [["320,000", "2"], ["1,850,000", "1"]]}, "exampleFormula": "=SUMPRODUCT($D$2:$D$6, $E$2:$E$6)", "output": "Tổng giá trị tồn kho", "paramNotes": "Không cần tạo cột phụ Thành tiền = Giá × SL; cũng dùng để tính trung bình có trọng số.", "sandboxFunc": "SUMPRODUCT"},
+      {"id": "subtotal", "cat": "stats", "name": "SUBTOTAL", "summary": "Tính tổng, đếm, trung bình... cho dữ liệu đang hiển thị (tự động bỏ qua các dòng bị ẩn bởi AutoFilter và tránh cộng trùng dòng SUBTOTAL con).", "syntax": "=SUBTOTAL(function_num, ref1, [ref2], ...)", "miniTable": {"headers": ["Mã hàm", "Chức năng (bỏ dòng ẩn)"], "rows": [["109", "SUM (Tính tổng)"], ["103", "COUNTA (Đếm ô có dữ liệu)"], ["101", "AVERAGE (Trung bình)"]]}, "exampleFormula": "=SUBTOTAL(109, $D$2:$D$6)", "output": "Tổng các dòng đang lọc", "paramNotes": "Dùng đầu số 101-111 để bỏ qua cả dòng ẩn thủ công (Hide Row) lẫn dòng ẩn do Filter; 1-11 chỉ bỏ qua dòng ẩn do Filter.", "sandboxFunc": "SUMIFS"},
+      {"id": "aggregate", "cat": "stats", "name": "AGGREGATE", "summary": "Phiên bản siêu mạnh của SUBTOTAL: vừa bỏ qua dòng ẩn, vừa có tùy chọn bỏ qua các ô đang bị lỗi (#DIV/0!, #N/A...) trong vùng tính.", "syntax": "=AGGREGATE(function_num, options, array, [k])", "miniTable": {"headers": ["Tham số", "Ý nghĩa"], "rows": [["function_num = 9", "SUM (Tính tổng)"], ["options = 6", "Bỏ qua mọi giá trị lỗi"]]}, "exampleFormula": "=AGGREGATE(9, 6, $D$2:$D$6)", "output": "Tổng sạch không dính lỗi", "paramNotes": "options = 6: bỏ qua lỗi; options = 7: bỏ qua cả dòng ẩn và giá trị lỗi.", "sandboxFunc": "SUMIFS"},
+      {"id": "maxifs-minifs", "cat": "stats", "name": "MAXIFS / MINIFS", "summary": "Tìm giá trị lớn nhất (MAXIFS) hoặc nhỏ nhất (MINIFS) trong một vùng thỏa mãn đồng thời một hoặc nhiều điều kiện.", "syntax": "=MAXIFS(max_range, criteria_range1, criteria1, ...)", "miniTable": {"headers": ["A: Danh mục", "B: Giá bán"], "rows": [["Phụ kiện", "320,000"], ["Phụ kiện", "2,400,000"], ["Laptop", "15,900,000"]]}, "exampleFormula": "=MAXIFS($D$2:$D$6, $C$2:$C$6, \"Phụ kiện\")", "output": "2,400,000", "paramNotes": "max_range: vùng tìm giá trị lớn nhất; theo sau là từng cặp (vùng điều kiện, điều kiện).", "sandboxFunc": "AVERAGEIF"},
+      {"id": "median-mode", "cat": "stats", "name": "MEDIAN / MODE.SNGL", "summary": "MEDIAN tìm số trung vị (giá trị nằm chính giữa dãy số đã sắp xếp); MODE.SNGL tìm giá trị xuất hiện nhiều lần nhất.", "syntax": "=MEDIAN(number1, [number2], ...)  |  =MODE.SNGL(number1, ...)", "miniTable": {"headers": ["Dãy số", "MEDIAN", "MODE.SNGL"], "rows": [["10, 12, 12, 15, 90", "12", "12"]]}, "exampleFormula": "=MEDIAN(D2:D6)", "output": "Trung vị ít bị nhiễu ngoại lai", "paramNotes": "MEDIAN phản ánh mức điển hình chuẩn hơn AVERAGE khi dữ liệu có giá trị quá lớn hoặc quá nhỏ đột biến.", "sandboxFunc": "AVERAGEIF"},
+      {"id": "stdev-var", "cat": "stats", "name": "STDEV.S / VAR.S", "summary": "STDEV.S tính độ lệch chuẩn mẫu; VAR.S tính phương sai mẫu để đo lường mức độ biến động/phân tán của dữ liệu.", "syntax": "=STDEV.S(number1, [number2], ...)  |  =VAR.S(number1, ...)", "miniTable": {"headers": ["Doanh số các tháng", "Độ lệch chuẩn"], "rows": [["100, 102, 98, 100", "1.63 (ổn định)"]]}, "exampleFormula": "=STDEV.S(D2:D6)", "output": "Mức biến động dữ liệu", "paramNotes": "Dùng STDEV.S / VAR.S cho dữ liệu mẫu; dùng STDEV.P / VAR.P khi tính trên toàn bộ tổng thể.", "sandboxFunc": "AVERAGEIF"},
+      {"id": "percentile-quartile", "cat": "stats", "name": "PERCENTILE.INC / QUARTILE.INC", "summary": "Tính phân vị thứ k (từ 0 đến 1) hoặc tứ phân vị (Q1=25%, Q2=50%, Q3=75%) của một tập dữ liệu số.", "syntax": "=PERCENTILE.INC(array, k)  |  =QUARTILE.INC(array, quart)", "miniTable": {"headers": ["Tham số", "Ý nghĩa"], "rows": [["k = 0.9", "Ngưỡng top 10% cao nhất"], ["quart = 3", "Tứ phân vị thứ 3 (75%)"]]}, "exampleFormula": "=PERCENTILE.INC(D2:D6, 0.75)", "output": "Phân vị 75%", "paramNotes": "k nằm trong khoảng [0, 1]; quart nhận giá trị nguyên từ 0 (Min) đến 4 (Max).", "sandboxFunc": "AVERAGEIF"},
+      {"id": "frequency", "cat": "stats", "name": "FREQUENCY", "summary": "Thống kê tần suất phân bố dữ liệu vào các khoảng chia (bins) và trả về mảng số lần xuất hiện trong từng khoảng.", "syntax": "=FREQUENCY(data_array, bins_array)", "miniTable": {"headers": ["Điểm số", "Mốc chia (bins)", "Số lượng"], "rows": [["4, 6, 7, 8, 9", "5; 8", "1 (<=5); 3 (6-8); 1 (>8)"]]}, "exampleFormula": "=FREQUENCY(E2:E6, {5, 15})", "output": "Mảng tần suất theo khoảng", "paramNotes": "Mảng kết quả luôn có nhiều hơn bins_array 1 phần tử (chứa các giá trị lớn hơn mốc cao nhất).", "sandboxFunc": "COUNTIFS"},
+      {"id": "exact", "cat": "text", "name": "EXACT", "summary": "So sánh hai chuỗi văn bản xem có giống nhau hoàn toàn hay không (CÓ phân biệt chữ IN HOA và chữ thường).", "syntax": "=EXACT(text1, text2)", "miniTable": {"headers": ["A: Chuỗi 1", "B: Chuỗi 2", "EXACT"], "rows": [["SP01", "sp01", "FALSE"], ["SP01", "SP01", "TRUE"]]}, "exampleFormula": "=EXACT(\"SP01\", \"sp01\")", "output": "FALSE", "paramNotes": "Toán tử dấu bằng (=) thông thường trong Excel không phân biệt hoa/thường, dùng EXACT khi cần đối chiếu mã mật khẩu/SKU phân biệt hoa thường.", "sandboxFunc": "TEXTJOIN"},
+      {"id": "rept", "cat": "text", "name": "REPT", "summary": "Lặp lại một chuỗi văn bản theo số lần chỉ định (hay dùng để vẽ biểu đồ thanh mini ngay trong ô tính).", "syntax": "=REPT(text, number_times)", "miniTable": {"headers": ["A: Điểm (1-5)", "B: Đánh giá sao"], "rows": [["4", "★★★★"]]}, "exampleFormula": "=REPT(\"★\", 4)", "output": "★★★★", "paramNotes": "text: ký tự hoặc chuỗi cần lặp; number_times: số lần lặp (số nguyên >= 0).", "sandboxFunc": "TEXTJOIN"},
+      {"id": "char-code", "cat": "text", "name": "CHAR / CODE", "summary": "CHAR trả về ký tự tương ứng với mã số (1-255, ví dụ CHAR(10) là dấu xuống dòng trong ô); CODE trả về mã số của ký tự đầu tiên.", "syntax": "=CHAR(number)  |  =CODE(text)", "miniTable": {"headers": ["Công thức", "Tác dụng"], "rows": [["CHAR(10)", "Xuống dòng (bật Wrap Text)"], ["CODE(\"A\")", "65"]]}, "exampleFormula": "=A2 & CHAR(10) & B2", "output": "Nối chuỗi 2 dòng trong 1 ô", "paramNotes": "Khi nối chuỗi có CHAR(10), nhớ bật tính năng Wrap Text để hiển thị xuống dòng.", "sandboxFunc": "TEXTJOIN"},
+      {"id": "clean", "cat": "text", "name": "CLEAN", "summary": "Loại bỏ tất cả các ký tự không in được (non-printable characters, mã ASCII 0-31) thường phát sinh khi xuất dữ liệu từ phần mềm kế toán/web.", "syntax": "=CLEAN(text)", "miniTable": {"headers": ["Dữ liệu lỗi ký tự ẩn", "Sau CLEAN"], "rows": [["Mã SP\\n\\t01", "Mã SP01"]]}, "exampleFormula": "=TRIM(CLEAN(A2))", "output": "Chuỗi sạch hoàn toàn", "paramNotes": "Kết hợp =TRIM(CLEAN(A2)) là bộ đôi chuẩn để làm sạch triệt để dữ liệu thô.", "sandboxFunc": "TEXTJOIN"},
+      {"id": "numbervalue", "cat": "text", "name": "NUMBERVALUE", "summary": "Chuyển chuỗi văn bản thành số một cách độc lập với thiết lập vùng miền bằng cách chỉ định rõ dấu thập phân và dấu phân cách hàng nghìn.", "syntax": "=NUMBERVALUE(text, [decimal_separator], [group_separator])", "miniTable": {"headers": ["A: Chuỗi kiểu Âu", "Kết quả số"], "rows": [["\"1.250.500,75\"", "1250500.75"]]}, "exampleFormula": "=NUMBERVALUE(\"1.250.500,75\", \",\", \".\")", "output": "1250500.75", "paramNotes": "Giải quyết triệt để lỗi không cộng được số khi copy bảng số liệu dùng dấu chấm/phẩy ngược chuẩn máy tính.", "sandboxFunc": "ROUND"},
+      {"id": "edate", "cat": "date", "name": "EDATE", "summary": "Trả về ngày tương ứng sau (hoặc trước) ngày bắt đầu đúng một số tháng nguyên (giữ nguyên số ngày trong tháng).", "syntax": "=EDATE(start_date, months)", "miniTable": {"headers": ["A: Ngày ký HĐ", "B: Thời hạn (tháng)", "Ngày hết hạn"], "rows": [["15/03/2026", "6", "15/09/2026"]]}, "exampleFormula": "=EDATE(A2, 6)", "output": "15/09/2026", "paramNotes": "Rất chuẩn để tính ngày hết hạn hợp đồng, bảo hành, kỳ hạn gửi tiết kiệm; dùng số âm (-3) để lùi tháng.", "sandboxFunc": "IF"},
+      {"id": "weekday", "cat": "date", "name": "WEEKDAY", "summary": "Trả về số thứ tự ngày trong tuần (1 đến 7) của một ngày bất kỳ để xác định Thứ 2 đến Chủ nhật.", "syntax": "=WEEKDAY(serial_number, [return_type])", "miniTable": {"headers": ["Ngày", "return_type = 2", "Ý nghĩa"], "rows": [["03/12/2026 (Thứ 5)", "4", "Thứ 2 = 1 ... CN = 7"]]}, "exampleFormula": "=WEEKDAY(F2, 2)", "output": "1 (Thứ 2) đến 7 (CN)", "paramNotes": "Nên dùng return_type = 2 để Thứ 2 là 1 và Chủ nhật là 7, dễ kiểm tra cuối tuần bằng >= 6.", "sandboxFunc": "IF"},
+      {"id": "weeknum-isoweeknum", "cat": "date", "name": "WEEKNUM / ISOWEEKNUM", "summary": "Trả về số thứ tự tuần trong năm (từ tuần 1 đến tuần 52/53) của một ngày cụ thể.", "syntax": "=WEEKNUM(serial_number, [return_type])  |  =ISOWEEKNUM(date)", "miniTable": {"headers": ["Ngày", "ISOWEEKNUM"], "rows": [["03/12/2026", "Tuần 49"]]}, "exampleFormula": "=ISOWEEKNUM(F2)", "output": "Số tuần trong năm", "paramNotes": "ISOWEEKNUM tuân thủ chuẩn quốc tế ISO 8601 (tuần bắt đầu từ Thứ 2, tuần 1 chứa Thứ 5 đầu tiên của năm).", "sandboxFunc": "IF"},
+      {"id": "time-hour-minute-second", "cat": "date", "name": "TIME / HOUR / MINUTE / SECOND", "summary": "TIME ghép giờ, phút, giây thành giá trị thời gian chuẩn; HOUR, MINUTE, SECOND tách từng thành phần số từ ô giờ.", "syntax": "=TIME(hour, minute, second)  |  =HOUR(serial_number)", "miniTable": {"headers": ["A: Giờ vào ca", "HOUR(A2)", "MINUTE(A2)"], "rows": [["08:30:00", "8", "30"]]}, "exampleFormula": "=TIME(8, 30, 0)", "output": "08:30 AM", "paramNotes": "Hữu ích trong bảng chấm công, tính giờ tăng ca hoặc thời lượng xử lý đơn hàng.", "sandboxFunc": "IF"},
+      {"id": "datevalue-timevalue", "cat": "date", "name": "DATEVALUE / TIMEVALUE", "summary": "Chuyển đổi chuỗi văn bản dạng ngày (\"23/11/2026\") hoặc giờ (\"14:30\") thành số sê-ri ngày/giờ chuẩn của Excel để tính toán.", "syntax": "=DATEVALUE(date_text)  |  =TIMEVALUE(time_text)", "miniTable": {"headers": ["Chuỗi ngày", "DATEVALUE", "Định dạng Date"], "rows": [["\"2026-12-03\"", "46359", "03/12/2026"]]}, "exampleFormula": "=DATEVALUE(\"2026-12-03\")", "output": "46359 (03/12/2026)", "paramNotes": "Sau khi chuyển đổi, hãy định dạng ô theo kiểu Date hoặc Time để hiển thị dễ đọc.", "sandboxFunc": "IF"},
+      {"id": "networkdays-intl", "cat": "date", "name": "NETWORKDAYS.INTL", "summary": "Tính số ngày làm việc giữa hai mốc ngày với ngày nghỉ cuối tuần tùy chỉnh (ví dụ chỉ nghỉ Chủ nhật, hoặc nghỉ Thứ 6 & Thứ 7).", "syntax": "=NETWORKDAYS.INTL(start_date, end_date, [weekend], [holidays])", "miniTable": {"headers": ["Mã weekend", "Ngày nghỉ cuối tuần"], "rows": [["1 (mặc định)", "Thứ 7 & Chủ nhật"], ["11", "Chỉ nghỉ Chủ nhật"]]}, "exampleFormula": "=NETWORKDAYS.INTL(A2, B2, 11)", "output": "Số ngày công (làm cả T7)", "paramNotes": "Rất phù hợp với doanh nghiệp Việt Nam làm việc từ Thứ 2 đến Thứ 7 (chọn weekend = 11).", "sandboxFunc": "IF"},
+      {"id": "mround", "cat": "math", "name": "MROUND", "summary": "Làm tròn một số đến bội số gần nhất của một số chỉ định (ví dụ làm tròn giá tiền tới bội số của 500đ hoặc thời gian tới 15 phút).", "syntax": "=MROUND(number, multiple)", "miniTable": {"headers": ["A: Giá tính toán", "Bội số 500", "MROUND"], "rows": [["18,320", "500", "18,500"], ["18,120", "500", "18,000"]]}, "exampleFormula": "=MROUND(18320, 500)", "output": "18,500", "paramNotes": "number và multiple phải cùng dấu; nếu không sẽ trả về lỗi #NUM!.", "sandboxFunc": "ROUND"},
+      {"id": "ceiling-floor", "cat": "math", "name": "CEILING.MATH / FLOOR.MATH", "summary": "CEILING.MATH làm tròn LÊN tới bội số gần nhất; FLOOR.MATH làm tròn XUỐNG tới bội số gần nhất.", "syntax": "=CEILING.MATH(number, [significance])  |  =FLOOR.MATH(number, [significance])", "miniTable": {"headers": ["Số phút gửi xe", "CEILING(x, 60)", "FLOOR(x, 60)"], "rows": [["75 phút", "120 phút (2h)", "60 phút (1h)"]]}, "exampleFormula": "=CEILING.MATH(75, 60)", "output": "120", "paramNotes": "Dùng CEILING khi tính cước/phí theo block (block 1 giờ, block 1000đ); dùng FLOOR khi tính số gói/lô chẵn.", "sandboxFunc": "ROUND"},
+      {"id": "trunc", "cat": "math", "name": "TRUNC", "summary": "Cắt bỏ phần thập phân của một số theo số chữ số chỉ định mà không thực hiện làm tròn.", "syntax": "=TRUNC(number, [num_digits])", "miniTable": {"headers": ["Số gốc", "TRUNC(x, 1)", "TRUNC(x, 0)"], "rows": [["9.89", "9.8", "9"], ["-4.9", "-4.9", "-4"]]}, "exampleFormula": "=TRUNC(9.89, 1)", "output": "9.8", "paramNotes": "Với số âm (-4.9), TRUNC(-4.9) trả về -4 (cắt phần lẻ), còn INT(-4.9) trả về -5.", "sandboxFunc": "ROUND"},
+      {"id": "power-sqrt", "cat": "math", "name": "POWER / SQRT", "summary": "POWER tính lũy thừa của một số (cơ số mũ số mũ); SQRT tính căn bậc hai của một số không âm.", "syntax": "=POWER(number, power)  |  =SQRT(number)", "miniTable": {"headers": ["Công thức", "Kết quả"], "rows": [["=POWER(2, 10)", "1,024"], ["=SQRT(144)", "12"]]}, "exampleFormula": "=POWER(2, 10)", "output": "1,024", "paramNotes": "POWER(number, 0.5) tương đương với SQRT(number); số truyền vào SQRT phải >= 0.", "sandboxFunc": "ROUND"},
+      {"id": "rand-randbetween", "cat": "math", "name": "RAND / RANDBETWEEN", "summary": "RAND tạo số thực ngẫu nhiên >= 0 và < 1; RANDBETWEEN tạo số nguyên ngẫu nhiên nằm giữa hai cận dưới và trên.", "syntax": "=RAND()  |  =RANDBETWEEN(bottom, top)", "miniTable": {"headers": ["Công thức", "Ví dụ kết quả"], "rows": [["=RAND()", "0.648219"], ["=RANDBETWEEN(1, 100)", "42"]]}, "exampleFormula": "=RANDBETWEEN(1, 100)", "output": "Số nguyên ngẫu nhiên 1-100", "paramNotes": "Hàm tự tính lại mỗi khi bảng tính thay đổi; muốn cố định số, hãy Copy -> Paste Values.", "sandboxFunc": "ROUND"},
+      {"id": "quotient", "cat": "math", "name": "QUOTIENT", "summary": "Trả về phần nguyên của phép chia hai số (bỏ qua phần dư; kết hợp với hàm MOD để lấy trọn thương và số dư).", "syntax": "=QUOTIENT(numerator, denominator)", "miniTable": {"headers": ["100 chia 24", "QUOTIENT (Thùng)", "MOD (Lẻ)"], "rows": [["100 / 24", "4 thùng", "4 hộp lẻ"]]}, "exampleFormula": "=QUOTIENT(100, 24)", "output": "4", "paramNotes": "numerator: số bị chia; denominator: số chia (khác 0).", "sandboxFunc": "ROUND"},
+      {"id": "pmt", "cat": "finance", "name": "PMT", "summary": "Tính số tiền thanh toán định kỳ (gồm cả gốc và lãi) cho một khoản vay có lãi suất cố định và kỳ trả đều nhau.", "syntax": "=PMT(rate, nper, pv, [fv], [type])", "miniTable": {"headers": ["Vay (pv)", "Lãi năm", "Số tháng (nper)", "Trả/tháng"], "rows": [["120,000,000", "12% (1%/tháng)", "12", "-10,661,855"]]}, "exampleFormula": "=PMT(12%/12, 12, 120000000)", "output": "-10,661,855 đ/tháng", "paramNotes": "Lưu ý đồng nhất đơn vị kỳ: lãi suất năm 12% phải chia 12 nếu nper tính bằng tháng; dấu âm biểu thị dòng tiền chi ra.", "sandboxFunc": "FINANCE"},
+      {"id": "ipmt-ppmt", "cat": "finance", "name": "IPMT / PPMT", "summary": "IPMT tính phần tiền LÃI phải trả trong kỳ thứ per; PPMT tính phần tiền GỐC trả trong kỳ thứ per của khoản vay trả góp.", "syntax": "=IPMT(rate, per, nper, pv)  |  =PPMT(rate, per, nper, pv)", "miniTable": {"headers": ["Kỳ thứ 1", "IPMT (Lãi)", "PPMT (Gốc)"], "rows": [["Vay 120M, 12%/năm", "-1,200,000", "-9,461,855"]]}, "exampleFormula": "=IPMT(12%/12, 1, 12, 120000000)", "output": "-1,200,000 đ", "paramNotes": "Tổng IPMT + PPMT tại cùng một kỳ bất kỳ luôn bằng đúng giá trị của hàm PMT.", "sandboxFunc": "FINANCE"},
+      {"id": "fv", "cat": "finance", "name": "FV", "summary": "Tính giá trị tương lai (Future Value) của một khoản đầu tư hoặc tiết kiệm tích lũy định kỳ với lãi suất không đổi.", "syntax": "=FV(rate, nper, pmt, [pv], [type])", "miniTable": {"headers": ["Gửi mỗi tháng", "Lãi 6%/năm", "24 tháng", "Tổng nhận"], "rows": [["-5,000,000", "0.5%/tháng", "24", "127,159,776"]]}, "exampleFormula": "=FV(6%/12, 24, -5000000)", "output": "127,159,776 đ", "paramNotes": "pmt nhập số âm vì là tiền gửi vào; type = 0 (cuối kỳ, mặc định), type = 1 (đầu kỳ).", "sandboxFunc": "FINANCE"},
+      {"id": "pv", "cat": "finance", "name": "PV", "summary": "Tính giá trị hiện tại (Present Value) của một chuỗi dòng tiền đều trong tương lai chiết khấu về thời điểm hiện tại.", "syntax": "=PV(rate, nper, pmt, [fv], [type])", "miniTable": {"headers": ["Dòng tiền/tháng", "Lãi chiết khấu", "12 tháng", "PV hiện tại"], "rows": [["10,000,000", "1%/tháng", "12", "-112,550,775"]]}, "exampleFormula": "=PV(12%/12, 12, 10000000)", "output": "-112,550,775 đ", "paramNotes": "Dùng để định giá khoản vay tối đa có thể trả với mức góp hàng tháng cố định.", "sandboxFunc": "FINANCE"},
+      {"id": "npv-xnpv", "cat": "finance", "name": "NPV / XNPV", "summary": "NPV tính giá trị hiện tại ròng của chuỗi dòng tiền định kỳ; XNPV tính NPV chính xác theo từng ngày phát sinh thực tế.", "syntax": "=NPV(rate, value1, [value2], ...)  |  =XNPV(rate, values, dates)", "miniTable": {"headers": ["Năm 0 (Vốn)", "Năm 1", "Năm 2", "NPV (10%)"], "rows": [["-100M", "60M", "70M", "+12.40M"]]}, "exampleFormula": "=NPV(10%, 60000000, 70000000) - 100000000", "output": "12,396,694 đ (>0 khả thi)", "paramNotes": "Lưu ý: Hàm NPV của Excel chiết khấu cả value1 về 1 kỳ, nên vốn đầu tư ban đầu (Năm 0) phải cộng/trừ bên ngoài hàm NPV.", "sandboxFunc": "FINANCE"},
+      {"id": "irr-xirr", "cat": "finance", "name": "IRR / XIRR", "summary": "IRR tính tỷ suất hoàn vốn nội bộ cho chuỗi dòng tiền định kỳ; XIRR tính tỷ suất hoàn vốn theo mốc ngày cụ thể.", "syntax": "=IRR(values, [guess])  |  =XIRR(values, dates, [guess])", "miniTable": {"headers": ["Dòng tiền dự án", "IRR"], "rows": [["-100M; 40M; 50M; 60M", "21.65%"]]}, "exampleFormula": "=IRR({-100, 40, 50, 60})", "output": "21.65%", "paramNotes": "Chuỗi values bắt buộc phải có ít nhất một giá trị âm (chi đầu tư) và một giá trị dương (thu về).", "sandboxFunc": "FINANCE"},
+      {"id": "nper-rate", "cat": "finance", "name": "NPER / RATE", "summary": "NPER tính số kỳ cần thiết để trả hết nợ hoặc đạt mục tiêu tiết kiệm; RATE tính lãi suất mỗi kỳ của khoản vay/đầu tư.", "syntax": "=NPER(rate, pmt, pv)  |  =RATE(nper, pmt, pv)", "miniTable": {"headers": ["Vay 100M", "Trả 5M/tháng", "Lãi 1%/tháng", "Số tháng (NPER)"], "rows": [["100,000,000", "-5,000,000", "1%", "22.4 tháng"]]}, "exampleFormula": "=NPER(12%/12, -5000000, 100000000)", "output": "22.4 tháng", "paramNotes": "pmt và pv phải ngược dấu nhau (một khoản nhận vào dương, một khoản chi ra âm) để tránh lỗi #NUM!.", "sandboxFunc": "FINANCE"},
+      {"id": "sln-ddb", "cat": "finance", "name": "SLN / DDB", "summary": "SLN tính khấu hao tài sản cố định theo phương pháp đường thẳng; DDB tính khấu hao nhanh theo phương pháp số dư giảm dần kép.", "syntax": "=SLN(cost, salvage, life)  |  =DDB(cost, salvage, life, period, [factor])", "miniTable": {"headers": ["Nguyên giá", "Thu hồi", "Số năm", "Khấu hao/năm (SLN)"], "rows": [["60,000,000", "0", "5", "12,000,000"]]}, "exampleFormula": "=SLN(60000000, 0, 5)", "output": "12,000,000 đ/năm", "paramNotes": "cost: nguyên giá TSCĐ; salvage: giá trị thanh lý thu hồi cuối kỳ; life: thời gian trích khấu hao.", "sandboxFunc": "FINANCE"},
+      {"id": "dsum", "cat": "database", "name": "DSUM", "summary": "Tính tổng các số trong một cột của bảng cơ sở dữ liệu (có tiêu đề) thỏa mãn vùng điều kiện phức tạp (hỗ trợ cả VÀ và HOẶC).", "syntax": "=DSUM(database, field, criteria)", "miniTable": {"headers": ["database", "field", "criteria"], "rows": [["A1:G6", "\"Giá bán\" hoặc 4", "I1:J2 (Vùng ĐK)"]]}, "exampleFormula": "=DSUM($A$1:$G$6, \"Giá bán\", $I$1:$J$2)", "output": "Tổng theo vùng điều kiện", "paramNotes": "database: toàn bộ bảng tính cả dòng tiêu đề; field: tên cột trong ngoặc kép hoặc số thứ tự cột; criteria: vùng chứa tiêu đề cột và điều kiện.", "sandboxFunc": "SUMIFS"},
+      {"id": "dcount-dcounta", "cat": "database", "name": "DCOUNT / DCOUNTA", "summary": "DCOUNT đếm ô chứa số; DCOUNTA đếm ô không trống trong một cột của bảng dữ liệu thỏa mãn vùng điều kiện chỉ định.", "syntax": "=DCOUNT(database, field, criteria)  |  =DCOUNTA(database, field, criteria)", "miniTable": {"headers": ["Hàm", "Chức năng"], "rows": [["DCOUNT", "Đếm bản ghi có cột field là số"], ["DCOUNTA", "Đếm bản ghi có cột field không rỗng"]]}, "exampleFormula": "=DCOUNT($A$1:$G$6, \"SL Tồn\", $I$1:$J$2)", "output": "Số bản ghi thỏa ĐK", "paramNotes": "Rất mạnh khi cần lọc điều kiện HOẶC trên nhiều cột khác nhau (viết điều kiện ở các dòng khác nhau trong vùng criteria).", "sandboxFunc": "COUNTIFS"},
+      {"id": "dget", "cat": "database", "name": "DGET", "summary": "Trích xuất một giá trị duy nhất từ cột chỉ định của bảng dữ liệu khớp với vùng điều kiện (báo lỗi #NUM! nếu có nhiều hơn 1 bản ghi khớp).", "syntax": "=DGET(database, field, criteria)", "miniTable": {"headers": ["Ưu điểm", "Lưu ý"], "rows": [["Dò theo nhiều cột ĐK", "Trả về #NUM! nếu trùng bản ghi"]]}, "exampleFormula": "=DGET($A$1:$G$6, \"Tên SP\", $I$1:$J$2)", "output": "Giá trị duy nhất khớp ĐK", "paramNotes": "Thích hợp để kiểm tra tính duy nhất của mã chứng từ, mã hợp đồng hoặc tra cứu đa điều kiện.", "sandboxFunc": "VLOOKUP"},
+      {"id": "daverage-dmax-dmin", "cat": "database", "name": "DAVERAGE / DMAX / DMIN", "summary": "Tính trung bình cộng (DAVERAGE), giá trị lớn nhất (DMAX) hoặc nhỏ nhất (DMIN) trong cột của cơ sở dữ liệu theo vùng điều kiện.", "syntax": "=DAVERAGE(database, field, criteria)", "miniTable": {"headers": ["Hàm", "Mục đích"], "rows": [["DAVERAGE", "Trung bình theo vùng ĐK"], ["DMAX / DMIN", "Lớn nhất / Nhỏ nhất theo vùng ĐK"]]}, "exampleFormula": "=DMAX($A$1:$G$6, \"Giá bán\", $I$1:$J$2)", "output": "Giá cao nhất theo ĐK", "paramNotes": "Tất cả hàm nhóm D-Functions đều dùng chung cấu trúc 3 tham số: (database, field, criteria).", "sandboxFunc": "AVERAGEIF"},
+      {"id": "isblank", "cat": "info", "name": "ISBLANK", "summary": "Kiểm tra xem một ô có thực sự trống hoàn toàn hay không (trả về TRUE nếu ô rỗng, FALSE nếu có dữ liệu hoặc công thức).", "syntax": "=ISBLANK(value)", "miniTable": {"headers": ["Ô kiểm tra", "Nội dung", "ISBLANK"], "rows": [["A2", "(Chưa nhập gì)", "TRUE"], ["B2", "=\"\" (công thức rỗng)", "FALSE"]]}, "exampleFormula": "=IF(ISBLANK(A2), \"Chưa nhập\", A2)", "output": "TRUE / FALSE", "paramNotes": "Lưu ý: nếu ô chứa công thức trả về chuỗi rỗng \"\", ISBLANK sẽ trả về FALSE; khi đó hãy kiểm tra bằng A2=\"\".", "sandboxFunc": "IF"},
+      {"id": "isnumber-istext", "cat": "info", "name": "ISNUMBER / ISTEXT", "summary": "ISNUMBER kiểm tra giá trị có phải là số thực sự hay không; ISTEXT kiểm tra giá trị có phải là chuỗi văn bản hay không.", "syntax": "=ISNUMBER(value)  |  =ISTEXT(value)", "miniTable": {"headers": ["Giá trị", "ISNUMBER", "ISTEXT"], "rows": [["250000", "TRUE", "FALSE"], ["\"250000\" (text)", "FALSE", "TRUE"]]}, "exampleFormula": "=ISNUMBER(SEARCH(\"Pro\", B2))", "output": "TRUE nếu chứa từ khóa", "paramNotes": "Kết hợp ISNUMBER(SEARCH(\"từ khóa\", ô)) là công thức kinh điển để kiểm tra một ô có chứa chuỗi con hay không.", "sandboxFunc": "IF"},
+      {"id": "iserror-isna", "cat": "info", "name": "ISERROR / ISNA / ISERR", "summary": "ISERROR kiểm tra mọi loại lỗi; ISNA chỉ kiểm tra lỗi #N/A; ISERR kiểm tra mọi lỗi NGOẠI TRỪ lỗi #N/A.", "syntax": "=ISERROR(value)  |  =ISNA(value)", "miniTable": {"headers": ["Giá trị", "ISNA", "ISERROR"], "rows": [["#N/A", "TRUE", "TRUE"], ["#DIV/0!", "FALSE", "TRUE"]]}, "exampleFormula": "=ISNA(MATCH(\"SP99\", $A$2:$A$6, 0))", "output": "TRUE (không tồn tại)", "paramNotes": "Thường dùng trong Conditional Formatting để tô màu cảnh báo các dòng bị lỗi công thức.", "sandboxFunc": "VLOOKUP"},
+      {"id": "iseven-isodd", "cat": "info", "name": "ISEVEN / ISODD", "summary": "ISEVEN trả về TRUE nếu số là số chẵn; ISODD trả về TRUE nếu số là số lẻ (bỏ qua phần thập phân).", "syntax": "=ISEVEN(number)  |  =ISODD(number)", "miniTable": {"headers": ["Số", "ISEVEN", "ISODD"], "rows": [["4", "TRUE", "FALSE"], ["7", "FALSE", "TRUE"]]}, "exampleFormula": "=ISEVEN(ROW())", "output": "TRUE ở các hàng chẵn", "paramNotes": "Dùng =ISEVEN(ROW()) trong Conditional Formatting để tạo hiệu ứng tô màu xen kẽ từng dòng.", "sandboxFunc": "IF"},
+      {"id": "isformula-formulatext", "cat": "info", "name": "ISFORMULA / FORMULATEXT", "summary": "ISFORMULA kiểm tra một ô có chứa công thức hay không; FORMULATEXT hiển thị nguyên văn chuỗi công thức bên trong ô đó.", "syntax": "=ISFORMULA(reference)  |  =FORMULATEXT(reference)", "miniTable": {"headers": ["Ô D7", "ISFORMULA(D7)", "FORMULATEXT(D7)"], "rows": [["=SUM(D2:D6)", "TRUE", "\"=SUM(D2:D6)\""]]}, "exampleFormula": "=FORMULATEXT(D7)", "output": "=SUM(D2:D6)", "paramNotes": "Rất tiện để kiểm toán bảng tính (phát hiện ô bị gõ đè số cứng) hoặc làm tài liệu hướng dẫn công thức.", "sandboxFunc": "IF"},
+      {"id": "type-cell", "cat": "info", "name": "TYPE / CELL", "summary": "TYPE trả về mã số kiểu dữ liệu (1=Số, 2=Chữ, 4=Logic, 16=Lỗi, 64=Mảng); CELL lấy thông tin định dạng, vị trí hoặc tên file của ô.", "syntax": "=TYPE(value)  |  =CELL(info_type, [reference])", "miniTable": {"headers": ["Công thức", "Kết quả"], "rows": [["=TYPE(\"Excel\")", "2 (Văn bản)"], ["=CELL(\"filename\", A1)", "Đường dẫn & tên sheet"]]}, "exampleFormula": "=TYPE(100)", "output": "1", "paramNotes": "CELL(\"filename\", A1) kết hợp TEXTAFTER(..., \"]\") giúp tự động lấy tên Sheet hiện tại.", "sandboxFunc": "IF"}
+    ];
+
+    /**
+     * Bảng dữ liệu mẫu ban đầu của Sandbox (có thể chỉnh sửa trực tiếp).
+     */
+    const INITIAL_SANDBOX_ROWS = [
+      { id: 'SP01', name: 'Chuột Logitech M330', category: 'Phụ kiện', price: 320000, stock: 45, date: '2026-10-12', status: 'Còn hàng' },
+      { id: 'SP02', name: 'Bàn phím cơ Keychron K2', category: 'Phụ kiện', price: 1850000, stock: 18, date: '2026-10-18', status: 'Còn hàng' },
+      { id: 'SP03', name: 'Màn hình Dell UltraSharp 24', category: 'Màn hình', price: 4600000, stock: 8, date: '2026-11-02', status: 'Sắp hết' },
+      { id: 'SP04', name: 'Laptop văn phòng 14"', category: 'Laptop', price: 15900000, stock: 6, date: '2026-11-09', status: 'Sắp hết' },
+      { id: 'SP05', name: 'Tai nghe chống ồn Studio', category: 'Phụ kiện', price: 2400000, stock: 0, date: '2026-09-28', status: 'Hết hàng' }
+    ];
+
+    // Trạng thái ứng dụng
+    const appState = {
+      separator: ',',
+      category: 'all',
+      search: '',
+      sandboxRows: JSON.parse(JSON.stringify(INITIAL_SANDBOX_ROWS)),
+      sbFunc: 'VLOOKUP',
+      sbParams: {
+        vlookupId: 'SP02',
+        vlookupCol: 4, // 4: Giá bán, 5: SL Tồn, 2: Tên SP
+        imRowId: 'SP03',
+        imColKey: 'price',
+        ifId: 'SP03',
+        ifThreshold: 10,
+        sumifsCat: 'Phụ kiện',
+        sumifsStatus: 'Còn hàng',
+        countifsCat: 'Phụ kiện',
+        countifsMinStock: 1,
+        avgCat: 'Phụ kiện',
+        joinCat: 'Phụ kiện',
+        roundId: 'SP01',
+        roundRate: 0.925,
+        roundDigits: -3,
+        filterCat: 'Phụ kiện',
+        uniqueCol: 'category',
+        sortCol: 'price',
+        sortOrder: -1,
+        spCat: 'ALL',
+        loanPv: 120000000,
+        loanRate: 12,
+        loanMonths: 12
+      }
+    };
+
+    /**
+     * Hiển thị thông báo toast nhỏ gọn (không dùng alert).
+     */
+    function showToast(message) {
+      const toast = document.getElementById('toast');
+      const msgEl = document.getElementById('toast-msg');
+      if (!toast || !msgEl) return;
+      msgEl.textContent = message;
+      toast.classList.remove('hidden');
+      toast.classList.add('flex');
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => {
+        toast.classList.add('hidden');
+        toast.classList.remove('flex');
+      }, 2200);
+    }
+
+    /**
+     * Sao chép chuỗi công thức vào clipboard bằng execCommand kèm fallback an toàn.
+     */
+    function copyFormulaText(text) {
+      try {
+        const ta = document.createElement('textarea');
+        ta.value = text;
+        ta.setAttribute('readonly', '');
+        ta.style.position = 'fixed';
+        ta.style.left = '-9999px';
+        document.body.appendChild(ta);
+        ta.select();
+        const success = document.execCommand('copy');
+        document.body.removeChild(ta);
+        showToast(success ? `Đã sao chép: ${text}` : 'Không thể sao chép tự động.');
+      } catch (e) {
+        showToast('Không thể sao chép công thức.');
+      }
+    }
+
+    /**
+     * Chuyển đổi dấu phân cách tham số (',' hoặc ';') trên chuỗi công thức,
+     * giữ nguyên nội dung bên trong cặp dấu ngoặc kép "...".
+     */
+    function formatSeparator(formula) {
+      if (appState.separator === ',') return formula;
+      let out = '';
+      let insideQuotes = false;
+      for (let i = 0; i < formula.length; i++) {
+        const ch = formula[i];
+        if (ch === '"') {
+          insideQuotes = !insideQuotes;
+          out += ch;
+        } else if (!insideQuotes && ch === ',') {
+          out += ';';
+        } else {
+          out += ch;
+        }
+      }
+      return out;
+    }
+
+    /**
+     * Đổi dấu phân cách toàn trang và render lại các thành phần.
+     */
+    function setSeparator(sep) {
+      appState.separator = sep;
+      const btnComma = document.getElementById('btn-sep-comma');
+      const btnSemi = document.getElementById('btn-sep-semi');
+      const badge = document.getElementById('sep-badge');
+
+      if (sep === ',') {
+        btnComma.className = 'rounded-lg bg-white px-3 py-2 text-xs font-bold text-excel-800 shadow transition sm:text-sm';
+        btnSemi.className = 'rounded-lg px-3 py-2 text-xs font-bold text-white/85 transition hover:text-white sm:text-sm';
+      } else {
+        btnSemi.className = 'rounded-lg bg-white px-3 py-2 text-xs font-bold text-excel-800 shadow transition sm:text-sm';
+        btnComma.className = 'rounded-lg px-3 py-2 text-xs font-bold text-white/85 transition hover:text-white sm:text-sm';
+      }
+      if (badge) badge.textContent = `Đang dùng: ${sep}`;
+
+      renderCategoryTabs();
+      renderFunctionCards();
+      renderSandboxAll();
+      showToast(`Đã đổi dấu phân cách sang "${sep}"`);
+    }
+
+    /**
+     * Render các tab lọc nhóm hàm.
+     */
+    function renderCategoryTabs() {
+      const container = document.getElementById('category-tabs');
+      if (!container) return;
+      container.innerHTML = '';
+
+      CATEGORIES.forEach((cat) => {
+        const count = cat.id === 'all'
+          ? EXCEL_FUNCTIONS.length
+          : EXCEL_FUNCTIONS.filter((f) => f.cat === cat.id).length;
+        const active = appState.category === cat.id;
+
+        const btn = document.createElement('button');
+        btn.type = 'button';
+        btn.setAttribute('role', 'tab');
+        btn.setAttribute('aria-selected', String(active));
+        btn.onclick = () => selectCategory(cat.id);
+        btn.className = active
+          ? 'shrink-0 inline-flex items-center gap-1.5 rounded-xl bg-excel-600 px-3.5 py-2 text-xs font-bold text-white shadow-sm transition'
+          : 'shrink-0 inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700 transition hover:border-excel-300 hover:bg-excel-50 hover:text-excel-800';
+
+        const labelSpan = document.createElement('span');
+        labelSpan.textContent = cat.name;
+
+        const countSpan = document.createElement('span');
+        countSpan.className = active
+          ? 'rounded-md bg-white/20 px-1.5 py-0.5 font-mono text-[10px] font-bold text-white'
+          : 'rounded-md bg-slate-200/80 px-1.5 py-0.5 font-mono text-[10px] font-bold text-slate-600';
+        countSpan.textContent = String(count);
+
+        btn.appendChild(labelSpan);
+        btn.appendChild(countSpan);
+        container.appendChild(btn);
+      });
+    }
+
+    /**
+     * Chọn nhóm hàm.
+     */
+    function selectCategory(catId) {
+      appState.category = catId;
+      renderCategoryTabs();
+      renderFunctionCards();
+    }
+
+    /**
+     * Xử lý tìm kiếm nhanh.
+     */
+    function handleSearchChange(val) {
+      appState.search = val.trim().toLowerCase();
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) {
+        clearBtn.classList.toggle('hidden', appState.search.length === 0);
+      }
+      renderFunctionCards();
+    }
+
+    function clearSearch() {
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      appState.search = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderFunctionCards();
+    }
+
+    function resetFilters() {
+      appState.category = 'all';
+      const input = document.getElementById('search-input');
+      if (input) input.value = '';
+      appState.search = '';
+      const clearBtn = document.getElementById('clear-search-btn');
+      if (clearBtn) clearBtn.classList.add('hidden');
+      renderCategoryTabs();
+      renderFunctionCards();
+    }
+
+    /**
+     * Nạp hàm/tình huống từ thẻ hàm sang Sandbox và cuộn xuống Sandbox.
+     */
+    function tryInSandbox(fnObj) {
+      if (fnObj.sandboxFunc && appState.sbFunc !== fnObj.sandboxFunc) {
+        appState.sbFunc = fnObj.sandboxFunc;
+        const sel = document.getElementById('sb-func-select');
+        if (sel) sel.value = fnObj.sandboxFunc;
+      }
+      renderSandboxAll();
+      const sbEl = document.getElementById('sandbox-section');
+      if (sbEl) {
+        sbEl.scrollIntoView({ behavior: 'smooth', block: 'start' });
+      }
+      showToast(`Đã nạp mô phỏng ${fnObj.name} vào Sandbox`);
+    }
+
+    /**
+     * Lấy class badge màu theo nhóm hàm.
+     */
+    function getCategoryBadgeStyle(catId) {
+      const map = {
+        lookup: 'bg-emerald-50 text-excel-800 border-emerald-200',
+        dynamic: 'bg-lime-50 text-lime-800 border-lime-200',
+        logic: 'bg-teal-50 text-teal-800 border-teal-200',
+        stats: 'bg-green-50 text-green-800 border-green-200',
+        text: 'bg-sky-50 text-sky-800 border-sky-200',
+        date: 'bg-amber-50 text-amber-800 border-amber-200',
+        math: 'bg-indigo-50 text-indigo-800 border-indigo-200',
+        finance: 'bg-rose-50 text-rose-800 border-rose-200',
+        database: 'bg-purple-50 text-purple-800 border-purple-200',
+        info: 'bg-slate-100 text-slate-800 border-slate-300'
+      };
+      return map[catId] || 'bg-slate-100 text-slate-700 border-slate-200';
+    }
+
+    /**
+     * Render danh sách thẻ hàm (Function Cards) chia theo nhóm.
+     */
+    function renderFunctionCards() {
+      const container = document.getElementById('functions-container');
+      const emptyEl = document.getElementById('empty-state');
+      const counterEl = document.getElementById('result-counter');
+      if (!container || !emptyEl || !counterEl) return;
+
+      const filtered = EXCEL_FUNCTIONS.filter((fn) => {
+        const matchCat = appState.category === 'all' || fn.cat === appState.category;
+        if (!matchCat) return false;
+        if (!appState.search) return true;
+        const haystack = `${fn.name} ${fn.summary} ${fn.syntax} ${fn.paramNotes}`.toLowerCase();
+        return haystack.includes(appState.search);
+      });
+
+      counterEl.textContent = `Đang hiển thị ${filtered.length} / ${EXCEL_FUNCTIONS.length} hàm`;
+      container.innerHTML = '';
+
+      if (filtered.length === 0) {
+        emptyEl.classList.remove('hidden');
+        return;
+      }
+      emptyEl.classList.add('hidden');
+
+      const groupsToRender = appState.category === 'all'
+        ? CATEGORIES.filter((c) => c.id !== 'all')
+        : CATEGORIES.filter((c) => c.id === appState.category);
+
+      groupsToRender.forEach((grp) => {
+        const groupItems = filtered.filter((f) => f.cat === grp.id);
+        if (groupItems.length === 0) return;
+
+        const section = document.createElement('section');
+        section.id = `group-${grp.id}`;
+        section.className = 'scroll-mt-32 space-y-5';
+
+        // Tiêu đề nhóm
+        const headerDiv = document.createElement('div');
+        headerDiv.className = 'flex flex-wrap items-center justify-between gap-2 border-b border-slate-200 pb-3';
+
+        const titleWrap = document.createElement('div');
+        titleWrap.className = 'flex items-center gap-3';
+
+        const bar = document.createElement('span');
+        bar.className = 'h-6 w-1.5 rounded-full bg-excel-600';
+
+        const h2 = document.createElement('h2');
+        h2.className = 'text-lg sm:text-xl font-extrabold text-slate-900';
+        h2.textContent = grp.name;
+
+        titleWrap.appendChild(bar);
+        titleWrap.appendChild(h2);
+
+        const countBadge = document.createElement('span');
+        countBadge.className = 'rounded-full bg-slate-100 px-3 py-1 text-xs font-bold text-slate-600';
+        countBadge.textContent = `${groupItems.length} hàm`;
+
+        headerDiv.appendChild(titleWrap);
+        headerDiv.appendChild(countBadge);
+        section.appendChild(headerDiv);
+
+        // Grid thẻ hàm
+        const grid = document.createElement('div');
+        grid.className = 'grid gap-5 md:grid-cols-2 xl:grid-cols-3';
+
+        groupItems.forEach((fn) => {
+          const card = document.createElement('article');
+          card.className = 'flex flex-col justify-between rounded-2xl border border-slate-200 bg-white p-5 shadow-xs transition hover:-translate-y-0.5 hover:border-excel-600/40 hover:shadow-md';
+
+          const formattedSyntax = formatSeparator(fn.syntax);
+          const formattedExample = formatSeparator(fn.exampleFormula);
+
+          // Phần trên: Badge + Tên hàm + Tóm tắt
+          const topBlock = document.createElement('div');
+          topBlock.className = 'space-y-3';
+
+          const metaRow = document.createElement('div');
+          metaRow.className = 'flex items-center justify-between gap-2';
+
+          const badge = document.createElement('span');
+          badge.className = `inline-block rounded-lg border px-2.5 py-0.5 text-[11px] font-bold ${getCategoryBadgeStyle(fn.cat)}`;
+          badge.textContent = grp.name.replace(/^\d+\.\s*/, '');
+
+          const fnTitle = document.createElement('h3');
+          fnTitle.className = 'font-mono text-base sm:text-lg font-extrabold text-excel-800';
+          fnTitle.textContent = fn.name;
+
+          metaRow.appendChild(fnTitle);
+          metaRow.appendChild(badge);
+
+          const summaryP = document.createElement('p');
+          summaryP.className = 'text-xs sm:text-sm leading-relaxed text-slate-600';
+          summaryP.textContent = fn.summary;
+
+          // Cú pháp chuẩn
+          const syntaxBox = document.createElement('div');
+          syntaxBox.className = 'rounded-xl bg-slate-50 border border-slate-200/80 px-3 py-2';
+
+          const syntaxLabel = document.createElement('div');
+          syntaxLabel.className = 'text-[10px] font-bold uppercase tracking-wider text-slate-400';
+          syntaxLabel.textContent = 'Cú pháp';
+
+          const syntaxCode = document.createElement('code');
+          syntaxCode.className = 'code-scroll mt-0.5 block overflow-x-auto whitespace-nowrap text-xs font-semibold text-slate-800';
+          syntaxCode.textContent = formattedSyntax;
+
+          syntaxBox.appendChild(syntaxLabel);
+          syntaxBox.appendChild(syntaxCode);
+
+          // Bảng dữ liệu mini trực quan
+          const miniWrap = document.createElement('div');
+          miniWrap.className = 'overflow-x-auto rounded-xl border border-slate-200/90';
+
+          const miniTable = document.createElement('table');
+          miniTable.className = 'min-w-full divide-y divide-slate-200 text-left text-[11px]';
+
+          const thead = document.createElement('thead');
+          thead.className = 'bg-slate-100/90 text-slate-700';
+          const trHead = document.createElement('tr');
+          fn.miniTable.headers.forEach((h) => {
+            const th = document.createElement('th');
+            th.className = 'px-2.5 py-1.5 font-mono font-bold';
+            th.textContent = h;
+            trHead.appendChild(th);
+          });
+          thead.appendChild(trHead);
+          miniTable.appendChild(thead);
+
+          const tbody = document.createElement('tbody');
+          tbody.className = 'divide-y divide-slate-100 bg-white';
+          fn.miniTable.rows.forEach((r) => {
+            const tr = document.createElement('tr');
+            r.forEach((cell) => {
+              const td = document.createElement('td');
+              td.className = 'px-2.5 py-1.5 font-mono text-slate-700';
+              td.textContent = cell;
+              tr.appendChild(td);
+            });
+            tbody.appendChild(tr);
+          });
+          miniTable.appendChild(tbody);
+          miniWrap.appendChild(miniTable);
+
+          // Công thức ví dụ + Kết quả nổi bật
+          const exBox = document.createElement('div');
+          exBox.className = 'rounded-xl bg-slate-900 p-3 text-white';
+
+          const exCode = document.createElement('code');
+          exCode.className = 'code-scroll block overflow-x-auto whitespace-nowrap text-xs font-medium text-emerald-300';
+          exCode.textContent = formattedExample;
+
+          const outRow = document.createElement('div');
+          outRow.className = 'mt-2 flex items-center justify-between gap-2 border-t border-white/10 pt-2 text-xs';
+
+          const outLabel = document.createElement('span');
+          outLabel.className = 'text-slate-400';
+          outLabel.textContent = 'Kết quả:';
+
+          const outVal = document.createElement('span');
+          outVal.className = 'rounded-md bg-excel-600/30 px-2 py-0.5 font-mono font-bold text-emerald-200 border border-emerald-400/30';
+          outVal.textContent = fn.output;
+
+          outRow.appendChild(outLabel);
+          outRow.appendChild(outVal);
+          exBox.appendChild(exCode);
+          exBox.appendChild(outRow);
+
+          // Giải thích tham số ngắn gọn
+          const noteP = document.createElement('p');
+          noteP.className = 'text-xs leading-relaxed text-slate-500';
+          const noteStrong = document.createElement('span');
+          noteStrong.className = 'font-semibold text-slate-700';
+          noteStrong.textContent = 'Tham số: ';
+          noteP.appendChild(noteStrong);
+          noteP.appendChild(document.createTextNode(fn.paramNotes));
+
+          topBlock.appendChild(metaRow);
+          topBlock.appendChild(summaryP);
+          topBlock.appendChild(syntaxBox);
+          topBlock.appendChild(miniWrap);
+          topBlock.appendChild(exBox);
+          topBlock.appendChild(noteP);
+
+          // Phần dưới: Nút Sao chép & Thử ngay trên Sandbox
+          const actionRow = document.createElement('div');
+          actionRow.className = 'mt-4 flex items-center gap-2 border-t border-slate-100 pt-3.5';
+
+          const copyBtn = document.createElement('button');
+          copyBtn.type = 'button';
+          copyBtn.className = 'flex-1 rounded-xl border border-slate-300 bg-white px-3 py-2 text-xs font-bold text-slate-700 transition hover:bg-slate-50 active:scale-[0.99]';
+          copyBtn.textContent = 'Sao chép công thức';
+          copyBtn.onclick = () => copyFormulaText(formattedExample);
+
+          const tryBtn = document.createElement('button');
+          tryBtn.type = 'button';
+          tryBtn.className = 'flex-1 rounded-xl bg-excel-600 px-3 py-2 text-xs font-bold text-white shadow-2xs transition hover:bg-excel-700 active:scale-[0.99]';
+          tryBtn.textContent = 'Thử ngay trên Sandbox';
+          tryBtn.onclick = () => tryInSandbox(fn);
+
+          actionRow.appendChild(copyBtn);
+          actionRow.appendChild(tryBtn);
+
+          card.appendChild(topBlock);
+          card.appendChild(actionRow);
+          grid.appendChild(card);
+        });
+
+        section.appendChild(grid);
+        container.appendChild(section);
+      });
+    }
+
+    // ==================== INTERACTIVE SANDBOX ====================
+
+    function formatMoney(n) {
+      return Number(n || 0).toLocaleString('vi-VN') + ' đ';
+    }
+
+    function resetSandboxTable() {
+      appState.sandboxRows = JSON.parse(JSON.stringify(INITIAL_SANDBOX_ROWS));
+      renderSandboxAll();
+      showToast('Đã khôi phục bảng dữ liệu mẫu gốc');
+    }
+
+    function handleSandboxFuncChange(funcKey) {
+      appState.sbFunc = funcKey;
+      renderSandboxAll();
+    }
+
+    /**
+     * Render bảng dữ liệu có thể chỉnh sửa trực tiếp.
+     */
+    function renderSandboxTable() {
+      const tbody = document.getElementById('sandbox-table-body');
+      if (!tbody) return;
+      tbody.innerHTML = '';
+
+      appState.sandboxRows.forEach((row, idx) => {
+        const tr = document.createElement('tr');
+        tr.className = idx % 2 === 1 ? 'bg-slate-50/60' : 'bg-white';
+
+        // Cột A: Mã SP
+        const tdId = document.createElement('td');
+        tdId.className = 'px-3 py-2 font-mono font-bold text-slate-900 whitespace-nowrap';
+        tdId.textContent = row.id;
+
+        // Cột B: Tên SP
+        const tdName = document.createElement('td');
+        tdName.className = 'px-3 py-2 font-medium text-slate-800 whitespace-nowrap';
+        tdName.textContent = row.name;
+
+        // Cột C: Danh mục (cho phép đổi nhanh)
+        const tdCat = document.createElement('td');
+        tdCat.className = 'px-3 py-2 whitespace-nowrap';
+        const selCat = document.createElement('select');
+        selCat.className = 'rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-medium text-slate-700 focus:border-excel-600 focus:outline-none';
+        ['Phụ kiện', 'Màn hình', 'Laptop'].forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          if (row.category === c) opt.selected = true;
+          selCat.appendChild(opt);
+        });
+        selCat.onchange = (e) => {
+          appState.sandboxRows[idx].category = e.target.value;
+          renderSandboxEvaluation();
+        };
+        tdCat.appendChild(selCat);
+
+        // Cột D: Giá bán (nhập số trực tiếp)
+        const tdPrice = document.createElement('td');
+        tdPrice.className = 'px-3 py-2 text-right whitespace-nowrap';
+        const inpPrice = document.createElement('input');
+        inpPrice.type = 'number';
+        inpPrice.min = '0';
+        inpPrice.step = '10000';
+        inpPrice.value = String(row.price);
+        inpPrice.ariaLabel = `Giá bán ${row.id}`;
+        inpPrice.className = 'w-28 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right font-mono text-xs font-semibold text-slate-900 focus:border-excel-600 focus:outline-none focus:ring-1 focus:ring-excel-600';
+        inpPrice.oninput = (e) => {
+          const v = Math.max(0, Number(e.target.value) || 0);
+          appState.sandboxRows[idx].price = v;
+          renderSandboxEvaluation();
+        };
+        tdPrice.appendChild(inpPrice);
+
+        // Cột E: SL Tồn (nhập số trực tiếp)
+        const tdStock = document.createElement('td');
+        tdStock.className = 'px-3 py-2 text-right whitespace-nowrap';
+        const inpStock = document.createElement('input');
+        inpStock.type = 'number';
+        inpStock.min = '0';
+        inpStock.step = '1';
+        inpStock.value = String(row.stock);
+        inpStock.ariaLabel = `Số lượng tồn ${row.id}`;
+        inpStock.className = 'w-20 rounded-lg border border-slate-300 bg-white px-2 py-1 text-right font-mono text-xs font-semibold text-slate-900 focus:border-excel-600 focus:outline-none focus:ring-1 focus:ring-excel-600';
+        inpStock.oninput = (e) => {
+          const v = Math.max(0, Math.floor(Number(e.target.value) || 0));
+          appState.sandboxRows[idx].stock = v;
+          // Tự cập nhật trạng thái nếu tồn = 0
+          if (v === 0) appState.sandboxRows[idx].status = 'Hết hàng';
+          else if (v < 10) appState.sandboxRows[idx].status = 'Sắp hết';
+          else appState.sandboxRows[idx].status = 'Còn hàng';
+          renderSandboxEvaluation();
+        };
+        tdStock.appendChild(inpStock);
+
+        // Cột F: Ngày nhập
+        const tdDate = document.createElement('td');
+        tdDate.className = 'px-3 py-2 font-mono text-xs text-slate-600 whitespace-nowrap';
+        tdDate.textContent = row.date;
+
+        // Cột G: Trạng thái
+        const tdStatus = document.createElement('td');
+        tdStatus.className = 'px-3 py-2 whitespace-nowrap';
+        const selStatus = document.createElement('select');
+        selStatus.className = 'rounded-lg border border-slate-200 bg-slate-50 px-2 py-1 text-xs font-semibold text-slate-700 focus:border-excel-600 focus:outline-none';
+        ['Còn hàng', 'Sắp hết', 'Hết hàng'].forEach((st) => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          if (row.status === st) opt.selected = true;
+          selStatus.appendChild(opt);
+        });
+        selStatus.onchange = (e) => {
+          appState.sandboxRows[idx].status = e.target.value;
+          renderSandboxEvaluation();
+        };
+        tdStatus.appendChild(selStatus);
+
+        tr.appendChild(tdId);
+        tr.appendChild(tdName);
+        tr.appendChild(tdCat);
+        tr.appendChild(tdPrice);
+        tr.appendChild(tdStock);
+        tr.appendChild(tdDate);
+        tr.appendChild(tdStatus);
+        tbody.appendChild(tr);
+      });
+    }
+
+    /**
+     * Render ô điều khiển tham số riêng cho từng hàm trong Sandbox.
+     */
+    function renderSandboxParams() {
+      const wrap = document.getElementById('sb-dynamic-params');
+      if (!wrap) return;
+      wrap.innerHTML = '';
+
+      const rows = appState.sandboxRows;
+      const p = appState.sbParams;
+      const fn = appState.sbFunc;
+
+      const makeProductSelect = (id, labelText, currentVal, onChangeCb) => {
+        const div = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', id);
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = labelText;
+
+        const sel = document.createElement('select');
+        sel.id = id;
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        rows.forEach((r) => {
+          const opt = document.createElement('option');
+          opt.value = r.id;
+          opt.textContent = `${r.id} — ${r.name}`;
+          if (r.id === currentVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          onChangeCb(e.target.value);
+          renderSandboxEvaluation();
+        };
+        div.appendChild(lbl);
+        div.appendChild(sel);
+        return div;
+      };
+
+      const makeCatSelect = (id, labelText, currentVal, onChangeCb) => {
+        const div = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', id);
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = labelText;
+
+        const sel = document.createElement('select');
+        sel.id = id;
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        ['Phụ kiện', 'Màn hình', 'Laptop'].forEach((c) => {
+          const opt = document.createElement('option');
+          opt.value = c;
+          opt.textContent = c;
+          if (c === currentVal) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          onChangeCb(e.target.value);
+          renderSandboxEvaluation();
+        };
+        div.appendChild(lbl);
+        div.appendChild(sel);
+        return div;
+      };
+
+      if (fn === 'VLOOKUP') {
+        wrap.appendChild(makeProductSelect('p-vl-id', 'Mã sản phẩm cần dò (cột A)', p.vlookupId, (v) => { p.vlookupId = v; }));
+
+        const divCol = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-vl-col');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Cột cần lấy kết quả (col_index_num)';
+
+        const sel = document.createElement('select');
+        sel.id = 'p-vl-col';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: 2, text: 'Cột 2 — Tên SP' },
+          { val: 3, text: 'Cột 3 — Danh mục' },
+          { val: 4, text: 'Cột 4 — Giá bán' },
+          { val: 5, text: 'Cột 5 — SL Tồn' },
+          { val: 7, text: 'Cột 7 — Trạng thái' }
+        ].forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = String(item.val);
+          opt.textContent = item.text;
+          if (Number(p.vlookupCol) === item.val) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          p.vlookupCol = Number(e.target.value);
+          renderSandboxEvaluation();
+        };
+        divCol.appendChild(lbl);
+        divCol.appendChild(sel);
+        wrap.appendChild(divCol);
+      } else if (fn === 'INDEX_MATCH') {
+        wrap.appendChild(makeProductSelect('p-im-id', 'Mã SP (MATCH theo hàng)', p.imRowId, (v) => { p.imRowId = v; }));
+
+        const divCol = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-im-col');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Tiêu đề cột (MATCH theo hàng tiêu đề)';
+
+        const sel = document.createElement('select');
+        sel.id = 'p-im-col';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { key: 'name', text: 'Tên SP' },
+          { key: 'category', text: 'Danh mục' },
+          { key: 'price', text: 'Giá bán' },
+          { key: 'stock', text: 'SL Tồn' },
+          { key: 'status', text: 'Trạng thái' }
+        ].forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = item.key;
+          opt.textContent = item.text;
+          if (p.imColKey === item.key) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          p.imColKey = e.target.value;
+          renderSandboxEvaluation();
+        };
+        divCol.appendChild(lbl);
+        divCol.appendChild(sel);
+        wrap.appendChild(divCol);
+      } else if (fn === 'IF') {
+        wrap.appendChild(makeProductSelect('p-if-id', 'Chọn sản phẩm kiểm tra tồn kho', p.ifId, (v) => { p.ifId = v; }));
+
+        const divThr = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-if-thr');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Ngưỡng cảnh báo tồn kho tối thiểu';
+
+        const inp = document.createElement('input');
+        inp.id = 'p-if-thr';
+        inp.type = 'number';
+        inp.min = '0';
+        inp.value = String(p.ifThreshold);
+        inp.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-800 focus:border-excel-600 focus:outline-none';
+        inp.oninput = (e) => {
+          p.ifThreshold = Math.max(0, Number(e.target.value) || 0);
+          renderSandboxEvaluation();
+        };
+        divThr.appendChild(lbl);
+        divThr.appendChild(inp);
+        wrap.appendChild(divThr);
+      } else if (fn === 'SUMIFS') {
+        wrap.appendChild(makeCatSelect('p-sum-cat', 'Điều kiện 1: Danh mục (C2:C6)', p.sumifsCat, (v) => { p.sumifsCat = v; }));
+
+        const divSt = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-sum-st');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Điều kiện 2: Trạng thái (G2:G6)';
+
+        const sel = document.createElement('select');
+        sel.id = 'p-sum-st';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        ['Còn hàng', 'Sắp hết', 'Hết hàng'].forEach((st) => {
+          const opt = document.createElement('option');
+          opt.value = st;
+          opt.textContent = st;
+          if (p.sumifsStatus === st) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          p.sumifsStatus = e.target.value;
+          renderSandboxEvaluation();
+        };
+        divSt.appendChild(lbl);
+        divSt.appendChild(sel);
+        wrap.appendChild(divSt);
+      } else if (fn === 'COUNTIFS') {
+        wrap.appendChild(makeCatSelect('p-cnt-cat', 'Điều kiện 1: Danh mục (C2:C6)', p.countifsCat, (v) => { p.countifsCat = v; }));
+
+        const divMin = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-cnt-min');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Điều kiện 2: SL Tồn tối thiểu (E2:E6 >=)';
+
+        const inp = document.createElement('input');
+        inp.id = 'p-cnt-min';
+        inp.type = 'number';
+        inp.min = '0';
+        inp.value = String(p.countifsMinStock);
+        inp.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-800 focus:border-excel-600 focus:outline-none';
+        inp.oninput = (e) => {
+          p.countifsMinStock = Math.max(0, Number(e.target.value) || 0);
+          renderSandboxEvaluation();
+        };
+        divMin.appendChild(lbl);
+        divMin.appendChild(inp);
+        wrap.appendChild(divMin);
+      } else if (fn === 'AVERAGEIF') {
+        wrap.appendChild(makeCatSelect('p-avg-cat', 'Danh mục tính giá bán trung bình', p.avgCat, (v) => { p.avgCat = v; }));
+      } else if (fn === 'TEXTJOIN') {
+        wrap.appendChild(makeCatSelect('p-join-cat', 'Lọc nối Tên SP theo Danh mục', p.joinCat, (v) => { p.joinCat = v; }));
+      } else if (fn === 'ROUND') {
+        wrap.appendChild(makeProductSelect('p-rd-id', 'Chọn sản phẩm lấy Giá bán', p.roundId, (v) => { p.roundId = v; }));
+
+        const divDig = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-rd-dig');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Tham số num_digits (làm tròn trên giá × 1.123)';
+
+        const sel = document.createElement('select');
+        sel.id = 'p-rd-dig';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: 0, text: '0 — Làm tròn tới hàng đơn vị (1 đ)' },
+          { val: -2, text: '-2 — Làm tròn tới hàng trăm (100 đ)' },
+          { val: -3, text: '-3 — Làm tròn tới hàng nghìn (1,000 đ)' }
+        ].forEach((item) => {
+          const opt = document.createElement('option');
+          opt.value = String(item.val);
+          opt.textContent = item.text;
+          if (Number(p.roundDigits) === item.val) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => {
+          p.roundDigits = Number(e.target.value);
+          renderSandboxEvaluation();
+        };
+        divDig.appendChild(lbl);
+        divDig.appendChild(sel);
+        wrap.appendChild(divDig);
+      } else if (fn === 'FILTER') {
+        wrap.appendChild(makeCatSelect('p-flt-cat', 'Lọc theo Danh mục (C2:C6)', p.filterCat, (v) => { p.filterCat = v; }));
+      } else if (fn === 'UNIQUE') {
+        const divU = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-uniq-col');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Chọn cột cần trích xuất giá trị duy nhất';
+        const sel = document.createElement('select');
+        sel.id = 'p-uniq-col';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: 'category', text: 'Cột C — Danh mục (C2:C6)' },
+          { val: 'status', text: 'Cột G — Trạng thái (G2:G6)' }
+        ].forEach((it) => {
+          const opt = document.createElement('option');
+          opt.value = it.val;
+          opt.textContent = it.text;
+          if (p.uniqueCol === it.val) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => { p.uniqueCol = e.target.value; renderSandboxEvaluation(); };
+        divU.appendChild(lbl);
+        divU.appendChild(sel);
+        wrap.appendChild(divU);
+      } else if (fn === 'SORT') {
+        const divSc = document.createElement('div');
+        const lbl1 = document.createElement('label');
+        lbl1.setAttribute('for', 'p-sort-col');
+        lbl1.className = 'block text-xs font-bold text-slate-700';
+        lbl1.textContent = 'Cột sắp xếp (sort_index)';
+        const sel1 = document.createElement('select');
+        sel1.id = 'p-sort-col';
+        sel1.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: 'price', text: 'Cột 4 — Giá bán' },
+          { val: 'stock', text: 'Cột 5 — SL Tồn' }
+        ].forEach((it) => {
+          const opt = document.createElement('option');
+          opt.value = it.val;
+          opt.textContent = it.text;
+          if (p.sortCol === it.val) opt.selected = true;
+          sel1.appendChild(opt);
+        });
+        sel1.onchange = (e) => { p.sortCol = e.target.value; renderSandboxEvaluation(); };
+        divSc.appendChild(lbl1);
+        divSc.appendChild(sel1);
+        wrap.appendChild(divSc);
+
+        const divSo = document.createElement('div');
+        const lbl2 = document.createElement('label');
+        lbl2.setAttribute('for', 'p-sort-ord');
+        lbl2.className = 'block text-xs font-bold text-slate-700';
+        lbl2.textContent = 'Thứ tự sắp xếp (sort_order)';
+        const sel2 = document.createElement('select');
+        sel2.id = 'p-sort-ord';
+        sel2.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: -1, text: '-1 — Giảm dần (Cao xuống thấp)' },
+          { val: 1, text: '1 — Tăng dần (Thấp lên cao)' }
+        ].forEach((it) => {
+          const opt = document.createElement('option');
+          opt.value = String(it.val);
+          opt.textContent = it.text;
+          if (Number(p.sortOrder) === it.val) opt.selected = true;
+          sel2.appendChild(opt);
+        });
+        sel2.onchange = (e) => { p.sortOrder = Number(e.target.value); renderSandboxEvaluation(); };
+        divSo.appendChild(lbl2);
+        divSo.appendChild(sel2);
+        wrap.appendChild(divSo);
+      } else if (fn === 'SUMPRODUCT') {
+        const divSp = document.createElement('div');
+        const lbl = document.createElement('label');
+        lbl.setAttribute('for', 'p-sp-cat');
+        lbl.className = 'block text-xs font-bold text-slate-700';
+        lbl.textContent = 'Phạm vi tính Giá bán × SL Tồn';
+        const sel = document.createElement('select');
+        sel.id = 'p-sp-cat';
+        sel.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 text-xs sm:text-sm font-medium text-slate-800 focus:border-excel-600 focus:outline-none';
+        [
+          { val: 'ALL', text: 'Toàn bộ bảng (D2:D6 * E2:E6)' },
+          { val: 'Phụ kiện', text: 'Chỉ nhóm Phụ kiện' },
+          { val: 'Màn hình', text: 'Chỉ nhóm Màn hình' },
+          { val: 'Laptop', text: 'Chỉ nhóm Laptop' }
+        ].forEach((it) => {
+          const opt = document.createElement('option');
+          opt.value = it.val;
+          opt.textContent = it.text;
+          if (p.spCat === it.val) opt.selected = true;
+          sel.appendChild(opt);
+        });
+        sel.onchange = (e) => { p.spCat = e.target.value; renderSandboxEvaluation(); };
+        divSp.appendChild(lbl);
+        divSp.appendChild(sel);
+        wrap.appendChild(divSp);
+      } else if (fn === 'FINANCE') {
+        const makeNumInput = (id, labelTxt, val, stepVal, cb) => {
+          const d = document.createElement('div');
+          const l = document.createElement('label');
+          l.setAttribute('for', id);
+          l.className = 'block text-xs font-bold text-slate-700';
+          l.textContent = labelTxt;
+          const inp = document.createElement('input');
+          inp.id = id;
+          inp.type = 'number';
+          inp.step = String(stepVal);
+          inp.value = String(val);
+          inp.className = 'mt-1 w-full rounded-lg border border-slate-300 bg-white px-3 py-2 font-mono text-xs sm:text-sm font-semibold text-slate-800 focus:border-excel-600 focus:outline-none';
+          inp.oninput = (e) => { cb(Number(e.target.value) || 0); renderSandboxEvaluation(); };
+          d.appendChild(l);
+          d.appendChild(inp);
+          return d;
+        };
+        wrap.appendChild(makeNumInput('p-fin-pv', 'Số tiền vay (pv - đ)', p.loanPv, 1000000, (v) => { p.loanPv = Math.max(0, v); }));
+        wrap.appendChild(makeNumInput('p-fin-rate', 'Lãi suất năm (%/năm)', p.loanRate, 0.5, (v) => { p.loanRate = Math.max(0, v); }));
+        wrap.appendChild(makeNumInput('p-fin-nper', 'Thời hạn vay (số tháng)', p.loanMonths, 1, (v) => { p.loanMonths = Math.max(1, Math.floor(v)); }));
+      }
+    }
+
+    /**
+     * Tính toán kết quả trực tiếp, công thức và các bước giải thích cho Sandbox.
+     */
+    function renderSandboxEvaluation() {
+      const formulaBox = document.getElementById('sb-formula-box');
+      const outputValEl = document.getElementById('sb-output-value');
+      const outputNoteEl = document.getElementById('sb-output-note');
+      const stepListEl = document.getElementById('sb-step-list');
+      const copyBtn = document.getElementById('sb-copy-formula-btn');
+      if (!formulaBox || !outputValEl || !outputNoteEl || !stepListEl) return;
+
+      stepListEl.innerHTML = '';
+      const rows = appState.sandboxRows;
+      const p = appState.sbParams;
+      const fn = appState.sbFunc;
+
+      let rawFormula = '';
+      let outText = '';
+      let noteText = '';
+      let steps = [];
+
+      if (fn === 'VLOOKUP') {
+        const found = rows.find((r) => r.id === p.vlookupId) || rows[0];
+        const colMap = {
+          2: { label: 'Tên SP', val: found.name },
+          3: { label: 'Danh mục', val: found.category },
+          4: { label: 'Giá bán', val: formatMoney(found.price) },
+          5: { label: 'SL Tồn', val: `${found.stock} sản phẩm` },
+          7: { label: 'Trạng thái', val: found.status }
+        };
+        const chosen = colMap[p.vlookupCol] || colMap[4];
+        rawFormula = `=VLOOKUP("${found.id}", $A$2:$G$6, ${p.vlookupCol}, FALSE)`;
+        outText = chosen.val;
+        noteText = `Tìm thấy mã "${found.id}" (${found.name}) — trả về cột ${p.vlookupCol} (${chosen.label}).`;
+        steps = [
+          `Dò tìm giá trị "${found.id}" theo chiều dọc trong cột đầu tiên của vùng $A$2:$G$6.`,
+          `Khớp chính xác (FALSE) tại dòng của "${found.name}".`,
+          `Lấy giá trị ở cột thứ ${p.vlookupCol} (${chosen.label}) -> Kết quả: ${chosen.val}.`
+        ];
+      } else if (fn === 'INDEX_MATCH') {
+        const rowIdx = Math.max(1, rows.findIndex((r) => r.id === p.imRowId) + 1);
+        const targetRow = rows[rowIdx - 1] || rows[0];
+        const headerLabels = {
+          name: { title: 'Tên SP', colNum: 1, val: targetRow.name },
+          category: { title: 'Danh mục', colNum: 2, val: targetRow.category },
+          price: { title: 'Giá bán', colNum: 3, val: formatMoney(targetRow.price) },
+          stock: { title: 'SL Tồn', colNum: 4, val: `${targetRow.stock} sản phẩm` },
+          status: { title: 'Trạng thái', colNum: 6, val: targetRow.status }
+        };
+        const colObj = headerLabels[p.imColKey] || headerLabels.price;
+        rawFormula = `=INDEX($B$2:$G$6, MATCH("${targetRow.id}", $A$2:$A$6, 0), MATCH("${colObj.title}", $B$1:$G$1, 0))`;
+        outText = colObj.val;
+        noteText = `Giao điểm hàng ${rowIdx} (${targetRow.id}) và cột "${colObj.title}" (vị trí ${colObj.colNum} trong B1:G1).`;
+        steps = [
+          `MATCH("${targetRow.id}", $A$2:$A$6, 0) trả về vị trí hàng thứ ${rowIdx} trong vùng $B$2:$G$6.`,
+          `MATCH("${colObj.title}", $B$1:$G$1, 0) trả về vị trí cột thứ ${colObj.colNum} trong vùng $B$2:$G$6.`,
+          `INDEX lấy giá trị tại hàng ${rowIdx}, cột ${colObj.colNum} = ${colObj.val}.`
+        ];
+      } else if (fn === 'IF') {
+        const target = rows.find((r) => r.id === p.ifId) || rows[0];
+        const isEnough = target.stock >= p.ifThreshold;
+        rawFormula = `=IF(E2>=${p.ifThreshold}, "Đủ tồn kho", "Cần nhập thêm")`;
+        outText = isEnough ? 'Đủ tồn kho' : 'Cần nhập thêm';
+        noteText = `Sản phẩm ${target.id} (${target.name}) đang có SL Tồn = ${target.stock} so với ngưỡng ${p.ifThreshold}.`;
+        steps = [
+          `Lấy số lượng tồn của ${target.id}: ${target.stock}.`,
+          `Kiểm tra điều kiện ${target.stock} >= ${p.ifThreshold} -> ${isEnough ? 'TRUE (Đúng)' : 'FALSE (Sai)'}.`,
+          `Trả về nhánh "${outText}".`
+        ];
+      } else if (fn === 'SUMIFS') {
+        // Tính tổng Giá bán theo Danh mục và Trạng thái trong bảng
+        const matched = rows.filter((r) => r.category === p.sumifsCat && r.status === p.sumifsStatus);
+        const total = matched.reduce((acc, r) => acc + r.price, 0);
+        rawFormula = `=SUMIFS($D$2:$D$6, $C$2:$C$6, "${p.sumifsCat}", $G$2:$G$6, "${p.sumifsStatus}")`;
+        outText = formatMoney(total);
+        noteText = `Có ${matched.length} sản phẩm thuộc danh mục "${p.sumifsCat}" và trạng thái "${p.sumifsStatus}".`;
+        steps = [
+          `Lọc các dòng có Danh mục (C2:C6) = "${p.sumifsCat}" và Trạng thái (G2:G6) = "${p.sumifsStatus}".`,
+          matched.length > 0
+            ? `Các dòng thỏa mãn: ${matched.map((m) => `${m.id} (${formatMoney(m.price)})`).join(', ')}.`
+            : 'Không có dòng nào thỏa mãn đồng thời cả 2 điều kiện.',
+          `Cộng tổng cột Giá bán ($D$2:$D$6) của các dòng đạt -> ${formatMoney(total)}.`
+        ];
+      } else if (fn === 'COUNTIFS') {
+        const matched = rows.filter((r) => r.category === p.countifsCat && r.stock >= p.countifsMinStock);
+        rawFormula = `=COUNTIFS($C$2:$C$6, "${p.countifsCat}", $E$2:$E$6, ">=${p.countifsMinStock}")`;
+        outText = `${matched.length} sản phẩm`;
+        noteText = `Đếm số dòng có Danh mục = "${p.countifsCat}" và SL Tồn >= ${p.countifsMinStock}.`;
+        steps = [
+          `Xét điều kiện 1: Danh mục = "${p.countifsCat}".`,
+          `Xét điều kiện 2: SL Tồn >= ${p.countifsMinStock}.`,
+          `Đếm được ${matched.length} dòng thỏa mãn cả hai điều kiện${matched.length ? ` (${matched.map((x) => x.id).join(', ')})` : ''}.`
+        ];
+      } else if (fn === 'AVERAGEIF') {
+        const matched = rows.filter((r) => r.category === p.avgCat);
+        const avg = matched.length > 0
+          ? matched.reduce((acc, r) => acc + r.price, 0) / matched.length
+          : 0;
+        rawFormula = `=AVERAGEIF($C$2:$C$6, "${p.avgCat}", $D$2:$D$6)`;
+        outText = matched.length > 0 ? formatMoney(Math.round(avg)) : 'Không có dữ liệu';
+        noteText = `Trung bình giá bán của ${matched.length} sản phẩm thuộc danh mục "${p.avgCat}".`;
+        steps = [
+          `Lọc các sản phẩm thuộc danh mục "${p.avgCat}" (${matched.length} sản phẩm).`,
+          matched.length > 0
+            ? `Giá bán từng món: ${matched.map((x) => formatMoney(x.price)).join(' + ')}.`
+            : 'Không có sản phẩm nào khớp danh mục.',
+          `Tính trung bình cộng -> ${outText}.`
+        ];
+      } else if (fn === 'TEXTJOIN') {
+        const matched = rows.filter((r) => r.category === p.joinCat);
+        const joined = matched.map((r) => r.name).join(', ');
+        rawFormula = `=TEXTJOIN(", ", TRUE, IF($C$2:$C$6="${p.joinCat}", $B$2:$B$6, ""))`;
+        outText = joined || '(Trống)';
+        noteText = `Nối tên ${matched.length} sản phẩm thuộc danh mục "${p.joinCat}" bằng dấu ", ".`;
+        steps = [
+          `Tìm các sản phẩm có Danh mục = "${p.joinCat}".`,
+          `Bỏ qua các ô không khớp (ignore_empty = TRUE).`,
+          `Nối chuỗi bằng dấu phân cách ", " -> ${outText}.`
+        ];
+      } else if (fn === 'ROUND') {
+        const target = rows.find((r) => r.id === p.roundId) || rows[0];
+        const rawVal = target.price * 1.123;
+        let roundedVal = rawVal;
+        if (p.roundDigits === 0) roundedVal = Math.round(rawVal);
+        else if (p.roundDigits === -2) roundedVal = Math.round(rawVal / 100) * 100;
+        else if (p.roundDigits === -3) roundedVal = Math.round(rawVal / 1000) * 1000;
+
+        rawFormula = `=ROUND(${target.price}*1.123, ${p.roundDigits})`;
+        outText = formatMoney(roundedVal);
+        noteText = `Giá gốc ${formatMoney(target.price)} × 1.123 = ${rawVal.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} đ -> Làm tròn với num_digits = ${p.roundDigits}.`;
+        steps = [
+          `Nhân giá gốc ${formatMoney(target.price)} với hệ số 1.123 được ${rawVal.toLocaleString('vi-VN', { maximumFractionDigits: 2 })} đ.`,
+          `Áp dụng ROUND(..., ${p.roundDigits}) để làm tròn theo quy tắc chuẩn.`,
+          `Kết quả cuối cùng: ${outText}.`
+        ];
+      } else if (fn === 'FILTER') {
+        const matched = rows.filter((r) => r.category === p.filterCat);
+        rawFormula = `=FILTER($A$2:$E$6, $C$2:$C$6="${p.filterCat}", "Không có dữ liệu")`;
+        outText = matched.length > 0 ? `${matched.length} dòng: ${matched.map((m) => m.name).join(' | ')}` : 'Không có dữ liệu';
+        noteText = `Hàm mảng động tự động trích xuất toàn bộ các dòng có Danh mục = "${p.filterCat}".`;
+        steps = [
+          `Kiểm tra điều kiện $C$2:$C$6 = "${p.filterCat}" trên từng dòng của bảng.`,
+          `Tìm thấy ${matched.length} dòng thỏa mãn: ${matched.map((m) => `${m.id} (${m.name})`).join(', ') || 'không có'}.`,
+          `Tự động đổ mảng kết quả sang các ô bên dưới.`
+        ];
+      } else if (fn === 'UNIQUE') {
+        const isCat = p.uniqueCol === 'category';
+        const vals = Array.from(new Set(rows.map((r) => isCat ? r.category : r.status)));
+        rawFormula = isCat ? '=UNIQUE($C$2:$C$6)' : '=UNIQUE($G$2:$G$6)';
+        outText = vals.join(', ');
+        noteText = `Loại bỏ các giá trị trùng lặp, giữ lại ${vals.length} giá trị duy nhất.`;
+        steps = [
+          `Quét toàn bộ cột ${isCat ? 'C2:C6 (Danh mục)' : 'G2:G6 (Trạng thái)'}.`,
+          `Giữ lại lần xuất hiện đầu tiên của mỗi giá trị và bỏ qua các mục trùng.`,
+          `Trả về danh sách duy nhất gồm ${vals.length} mục: ${outText}.`
+        ];
+      } else if (fn === 'SORT') {
+        const isPrice = p.sortCol === 'price';
+        const colIdx = isPrice ? 4 : 5;
+        const sorted = [...rows].sort((a, b) => {
+          const diff = (isPrice ? a.price - b.price : a.stock - b.stock);
+          return p.sortOrder === -1 ? -diff : diff;
+        });
+        rawFormula = `=SORT($A$2:$E$6, ${colIdx}, ${p.sortOrder})`;
+        outText = sorted.map((s) => `${s.id} (${isPrice ? formatMoney(s.price) : s.stock + ' sp'})`).join(' → ');
+        noteText = `Sắp xếp toàn bảng theo cột ${colIdx} (${isPrice ? 'Giá bán' : 'SL Tồn'}) ${p.sortOrder === -1 ? 'giảm dần' : 'tăng dần'}.`;
+        steps = [
+          `Xác định cột khóa sắp xếp là cột thứ ${colIdx} (${isPrice ? 'Giá bán' : 'SL Tồn'}).`,
+          `Áp dụng chiều sắp xếp ${p.sortOrder === -1 ? '-1 (giảm dần từ lớn đến nhỏ)' : '1 (tăng dần từ nhỏ đến lớn)'}.`,
+          `Thứ tự mới: ${outText}.`
+        ];
+      } else if (fn === 'SUMPRODUCT') {
+        const targetRows = p.spCat === 'ALL' ? rows : rows.filter((r) => r.category === p.spCat);
+        const totalVal = targetRows.reduce((acc, r) => acc + (r.price * r.stock), 0);
+        rawFormula = p.spCat === 'ALL'
+          ? '=SUMPRODUCT($D$2:$D$6, $E$2:$E$6)'
+          : `=SUMPRODUCT(($C$2:$C$6="${p.spCat}")*1, $D$2:$D$6, $E$2:$E$6)`;
+        outText = formatMoney(totalVal);
+        noteText = `Nhân từng cặp (Giá bán × SL Tồn) rồi cộng tổng mà không cần cột phụ.`;
+        steps = [
+          `Nhân Giá bán × SL Tồn của từng dòng: ${targetRows.map((r) => `${r.id}: ${formatMoney(r.price * r.stock)}`).join('; ')}.`,
+          `Cộng tổng toàn bộ các tích vừa tính.`,
+          `Tổng giá trị tồn kho = ${outText}.`
+        ];
+      } else if (fn === 'FINANCE') {
+        const rMonth = (p.loanRate / 100) / 12;
+        const n = Math.max(1, p.loanMonths);
+        const pv = p.loanPv;
+        let pmtVal = 0;
+        if (rMonth === 0) {
+          pmtVal = -(pv / n);
+        } else {
+          pmtVal = -(pv * rMonth) / (1 - Math.pow(1 + rMonth, -n));
+        }
+        rawFormula = `=PMT(${p.loanRate}%/12, ${n}, ${pv})`;
+        outText = `${Math.round(pmtVal).toLocaleString('vi-VN')} đ / tháng`;
+        noteText = `Khoản vay ${formatMoney(pv)}, lãi suất ${p.loanRate}%/năm (${(p.loanRate / 12).toFixed(2)}%/tháng), trả đều trong ${n} tháng.`;
+        steps = [
+          `Quy đổi lãi suất năm ${p.loanRate}% sang lãi suất tháng: ${p.loanRate}% / 12 = ${(p.loanRate / 12).toFixed(3)}%.`,
+          `Áp dụng công thức PMT cho kỳ hạn ${n} tháng và vốn gốc ${formatMoney(pv)}.`,
+          `Số tiền phải thanh toán đều mỗi tháng (gốc + lãi): ${outText} (dấu âm biểu thị dòng tiền chi ra).`
+        ];
+      }
+
+      const finalFormula = formatSeparator(rawFormula);
+      formulaBox.textContent = finalFormula;
+      outputValEl.textContent = outText;
+      outputNoteEl.textContent = noteText;
+
+      steps.forEach((st) => {
+        const li = document.createElement('li');
+        li.textContent = st;
+        stepListEl.appendChild(li);
+      });
+
+      if (copyBtn) {
+        copyBtn.onclick = () => copyFormulaText(finalFormula);
+      }
+    }
+
+    function renderSandboxAll() {
+      renderSandboxTable();
+      renderSandboxParams();
+      renderSandboxEvaluation();
+    }
+
+    // Theo dõi cuộn trang để hiện nút cuộn lên đầu trang
+    window.addEventListener('scroll', () => {
+      const btn = document.getElementById('scroll-top-btn');
+      if (!btn) return;
+      if (window.scrollY > 420) {
+        btn.classList.remove('hidden');
+        btn.classList.add('flex');
+      } else {
+        btn.classList.add('hidden');
+        btn.classList.remove('flex');
+      }
+    }, { passive: true });
+
+    // Khởi tạo toàn bộ giao diện khi tải trang
+    window.addEventListener('DOMContentLoaded', () => {
+      try {
+        const statEl = document.getElementById('stat-total-funcs');
+        if (statEl) statEl.textContent = String(EXCEL_FUNCTIONS.length);
+        renderCategoryTabs();
+        renderFunctionCards();
+        renderSandboxAll();
+      } catch (err) {
+        console.error('Lỗi khởi tạo ứng dụng:', err);
+      }
+    });
+  </script>
+</body>
+</html>
